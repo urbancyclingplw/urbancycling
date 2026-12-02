@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UrbanCycling Palu — Penyewaan Sepeda Kalcer & Custom Ride</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-emerald-700 selection:text-white">
+
+    <!-- Header & Navigasi -->
+    <header class="bg-white/95 backdrop-blur border-b border-slate-200 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-[#1e463a] flex items-center justify-center text-white shadow-md overflow-hidden shrink-0">
+                    <img id="customBrandLogoImg" alt="Logo UrbanCycling" class="w-full h-full object-cover hidden">
+                    <svg id="defaultBrandLogoSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-emerald-200">
+                        <circle cx="5.5" cy="17.5" r="3.5"/>
+                        <circle cx="18.5" cy="17.5" r="3.5"/>
+                        <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">UrbanCycling</h1>
+                        <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-emerald-100 text-emerald-900">Palu</span>
+                    </div>
+                    <p class="text-xs text-slate-500">Custom Kalcer Ride &amp; Jelajah Sudut Kota</p>
+                </div>
+            </div>
+
+            <!-- Status & Tombol Aksi -->
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+                    Tersedia Layanan Antar-Jemput
+                </span>
+
+                <button type="button" onclick="openOrdersModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+                    <i data-lucide="receipt" class="w-4 h-4 text-slate-600"></i>
+                    <span>Pesanan</span>
+                    <span id="ordersCountBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-800 text-white">0</span>
+                </button>
+
+                <button type="button" id="ownerModeBtn" onclick="toggleOwnerMode()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition shadow-sm">
+                    <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-300"></i>
+                    <span id="ownerModeBtnText">Mode Pemilik</span>
+                    <span id="cloudSyncBadge" class="hidden text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-300 text-slate-950">Firebase Live</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner Khusus Pemilik (Muncul saat PIN 1899 aktif) -->
+    <div id="ownerControlBar" class="hidden bg-amber-50 border-b border-amber-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold uppercase tracking-wide">Mode Pemilik Aktif</span>
+                <p class="text-xs sm:text-sm text-amber-950 font-medium">Semua perubahan otomatis tersimpan ke Firebase Firestore &amp; langsung tampil ke seluruh pengunjung.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openLogoModal()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 text-slate-800 border border-amber-300 text-xs font-semibold transition">
+                    Ganti Logo
+                </button>
+                <button type="button" onclick="openManageBikesModal()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 text-slate-800 border border-amber-300 text-xs font-semibold transition">
+                    Kelola Unit (+ / -)
+                </button>
+                <button type="button" onclick="openOwnerSettingsModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                    Pengaturan WA &amp; Rekening
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Konten Utama -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+            <!-- Kolom Kiri: Langkah Pemesanan -->
+            <div class="lg:col-span-8 space-y-6">
+
+                <!-- LANGKAH 1: PILIH UNIT SEPEDA -->
+                <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-[#1e463a] text-white font-bold text-sm flex items-center justify-center">1</span>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-900">Pilih Unit Sepeda</h2>
+                                <p class="text-xs text-slate-500">Tarif dasar dihitung per paket 3 jam pertama</p>
+                            </div>
+                        </div>
+                        <button type="button" id="ownerAddBikeQuickBtn" onclick="openManageBikesModal()" class="hidden px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
+                            + Tambah / Edit Unit
+                        </button>
+                    </div>
+                    <div id="bikeCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+                </section>
+
+                <!-- LANGKAH 2: CUSTOM KALCER PART & AKSESORIS -->
+                <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-[#1e463a] text-white font-bold text-sm flex items-center justify-center">2</span>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-900">Kustomisasi Gaya &amp; Part Kalcer</h2>
+                                <p class="text-xs text-slate-500">Sesuaikan model stang, keranjang/rak, dan aksesoris berkendara</p>
+                            </div>
+                        </div>
+                        <div id="ownerPartControls" class="hidden flex items-center gap-2">
+                            <button type="button" onclick="togglePartEditMode()" id="togglePartEditBtn" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-semibold transition">
+                                Mode Edit Foto/Part
+                            </button>
+                            <button type="button" onclick="openManagePartsModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                                + Kelola Daftar Part
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sub-bagian Stang -->
+                    <div class="mb-6">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">A. Model Handlebar (Stang)</h3>
+                        <div id="handlebarOptions" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                    </div>
+
+                    <!-- Sub-bagian Keranjang / Rak -->
+                    <div class="mb-6">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">B. Keranjang &amp; Rak Barang (Bisa pilih lebih dari satu)</h3>
+                        <div id="cargoOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <!-- Sub-bagian Aksesoris -->
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">C. Aksesoris Tambahan</h3>
+                        <div id="accessoryOptions" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                    </div>
+                </section>
+
+                <!-- LANGKAH 3: TANGGAL, DURASI & JAM MULAI -->
+                <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-[#1e463a] text-white font-bold text-sm flex items-center justify-center">3</span>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-900">Pilih Tanggal, Paket Durasi &amp; Jam Sewa</h2>
+                                <p class="text-xs text-slate-500">Tersedia jeda 1 jam pembersihan &amp; pengecekan otomatis antar penyewa</p>
+                            </div>
+                        </div>
+                        <button type="button" id="ownerToggleClosedDateBtn" onclick="toggleSelectedDateClosed()" class="hidden px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
+                            Tutup / Buka Tanggal Ini
+                        </button>
+                    </div>
+
+                    <!-- Tanggal & Paket Durasi -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                        <div>
+                            <label for="bookingDate" class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Penyewaan</label>
+                            <input type="date" id="bookingDate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Paket Durasi Sewa</label>
+                            <div id="durationButtons" class="grid grid-cols-4 gap-2">
+                                <button type="button" onclick="selectDuration(3)" data-dur="3" class="dur-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition bg-[#1e463a] text-white border-[#1e463a]">3 Jam</button>
+                                <button type="button" onclick="selectDuration(6)" data-dur="6" class="dur-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">6 Jam</button>
+                                <button type="button" onclick="selectDuration(9)" data-dur="9" class="dur-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">9 Jam</button>
+                                <button type="button" onclick="selectDuration(12)" data-dur="12" class="dur-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">12 Jam</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Info Aturan Paket di atas 3 Jam -->
+                    <div class="mb-4 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 flex items-start gap-2.5">
+                        <i data-lucide="info" class="w-4 h-4 text-emerald-700 shrink-0 mt-0.5"></i>
+                        <div>
+                            <span class="font-bold">Info Jadwal:</span> Penyewaan hanya dapat <strong>dimulai</strong> pada jam buka operasional. Khusus paket <strong>di atas 3 jam</strong> (6, 9, 12 jam), waktu bersepeda dapat berjalan melewati jam istirahat/tutup operasional hingga pengembalian akhir sewa.
+                        </div>
+                    </div>
+
+                    <!-- Banner Tanggal Libur -->
+                    <div id="closedDateNotice" class="hidden mb-4 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-semibold">
+                        Maaf, operasional UrbanCycling tutup/libur pada tanggal yang dipilih. Silakan pilih tanggal lainnya.
+                    </div>
+
+                    <!-- Grid Jam -->
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                            <span class="text-xs font-bold text-slate-700">Pilih Jam Mulai Sewa:</span>
+                            <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-white border border-slate-300"></span> Tersedia</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#1e463a]"></span> Terpilih</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-200"></span> Jeda Cek</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-200"></span> Penuh / Tutup</span>
+                            </div>
+                        </div>
+                        <p id="ownerHourHint" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-3">
+                            <strong>Mode Pemilik:</strong> Klik jam mana saja untuk membuka/menutup jam operasional, atau membuka kunci slot yang sudah terpesan.
+                        </p>
+                        <div id="hoursGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2.5"></div>
+                    </div>
+                </section>
+
+                <!-- LANGKAH 4: PENGAMBILAN & DATA PENYEWA -->
+                <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="w-8 h-8 rounded-xl bg-[#1e463a] text-white font-bold text-sm flex items-center justify-center">4</span>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900">Metode Pengambilan &amp; Data Penyewa</h2>
+                            <p class="text-xs text-slate-500">Pilih ambil di Basecamp atau layanan antar-jemput area Kota Palu</p>
+                        </div>
+                    </div>
+
+                    <!-- Aturan Maksimal 1 Unit untuk Antar-Jemput -->
+                    <div class="mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5">
+                        <i data-lucide="alert-circle" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
+                        <div>
+                            <span class="font-bold">Ketentuan Layanan Antar-Jemput:</span> Layanan antar-jemput berlaku <strong>maksimal hanya untuk penyewaan 1 unit sepeda</strong> per jadwal pemesanan.
+                        </div>
+                    </div>
+
+                    <div id="deliveryOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+
+                    <!-- Input Alamat Antar-Jemput -->
+                    <div id="deliveryAddressBox" class="hidden mb-4">
+                        <label for="deliveryAddress" class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Lengkap / Titik Patokan Antar-Jemput (Kota Palu)</label>
+                        <textarea id="deliveryAddress" rows="2" oninput="state.deliveryAddress = this.value" placeholder="Contoh: Jl. Moh. Hatta No. 12, depan Cafe..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"></textarea>
+                    </div>
+
+                    <!-- Kartu Lokasi Basecamp (Bebas Iframe Sandbox) -->
+                    <div class="mb-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-900 flex items-center justify-center shrink-0">
+                                <i data-lucide="map-pin" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-900">Basecamp UrbanCycling Palu</p>
+                                <p class="text-xs text-slate-600">Area Taman GOR / Jl. Ahmad Yani, Kota Palu, Sulawesi Tengah</p>
+                            </div>
+                        </div>
+                        <a href="https://maps.google.com/?q=Taman+GOR+Palu" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-800 transition">
+                            <span>Buka Google Maps</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+
+                    <!-- Data Penyewa -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="customerName" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap Penyewa</label>
+                            <input type="text" id="customerName" placeholder="Masukkan nama lengkap" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                        </div>
+                        <div>
+                            <label for="customerWhatsapp" class="block text-xs font-bold text-slate-700 mb-1.5">Nomor WhatsApp Aktif</label>
+                            <input type="tel" id="customerWhatsapp" placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Kolom Kanan: Ringkasan Pesanan & Pembayaran -->
+            <aside class="lg:col-span-4 space-y-5">
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                    <h2 class="text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                        <i data-lucide="shopping-bag" class="w-5 h-5 text-[#1e463a]"></i>
+                        <span>Ringkasan Penyewaan</span>
+                    </h2>
+
+                    <div id="summaryContent" class="space-y-3 text-xs text-slate-600 border-b border-slate-100 pb-4"></div>
+
+                    <div class="pt-4 flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Estimasi</span>
+                        <span id="summaryTotalPrice" class="text-xl font-extrabold text-[#1e463a]">Rp 0</span>
+                    </div>
+
+                    <button type="button" onclick="handleProceedBooking()" class="mt-5 w-full py-3.5 px-4 rounded-2xl bg-[#1e463a] hover:bg-emerald-900 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                        <span>Lanjut ke Pembayaran</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+
+                    <p class="mt-3 text-[11px] text-center text-slate-400">
+                        Wajib membawa e-KTP / kartu identitas asli saat pengambilan unit sepeda.
+                    </p>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
+            <p>&copy; 2026 UrbanCycling Palu — Penyewaan Sepeda Kalcer &amp; Custom Ride.</p>
+            <button type="button" onclick="toggleOwnerMode()" class="text-slate-600 hover:text-slate-900 font-semibold underline">
+                Akses Pemilik
+            </button>
+        </div>
+    </footer>
+
+    <!-- Toast Notifikasi -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl border border-slate-700"></div>
+
+    <!-- MODAL PIN PEMILIK -->
+    <div id="ownerPinModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+            <h3 class="text-base font-extrabold text-slate-900 mb-1">Verifikasi Pemilik</h3>
+            <p class="text-xs text-slate-500 mb-4">Masukkan PIN 4 digit untuk mengelola katalog, jadwal, dan pesanan.</p>
+            <input type="password" id="ownerPinInput" maxlength="6" placeholder="Masukkan PIN" onkeydown="if(event.key==='Enter') submitOwnerPin()" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-lg font-bold tracking-widest mb-4 focus:outline-none focus:ring-2 focus:ring-emerald-700">
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('ownerPinModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
+                <button type="button" onclick="submitOwnerPin()" class="flex-1 py-2.5 rounded-xl bg-[#1e463a] hover:bg-emerald-900 text-white text-xs font-bold">Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PEMBAYARAN & UPLOAD BUKTI TRANSFER -->
+    <div id="paymentModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <h3 class="text-base font-extrabold text-slate-900">Pembayaran &amp; Konfirmasi Jadwal</h3>
+                <button type="button" onclick="closeModal('paymentModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4 text-xs">
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                    <span class="font-bold text-emerald-950">Total Tagihan Sewa:</span>
+                    <span id="paymentModalTotal" class="text-lg font-extrabold text-[#1e463a]">Rp 0</span>
+                </div>
+
+                <div>
+                    <p class="font-bold text-slate-800 mb-2">Transfer ke Salah Satu Rekening Berikut:</p>
+                    <div id="bankAccountsList" class="space-y-2"></div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-800 mb-1.5">Unggah Bukti Transfer (Foto / Screenshot)</label>
+                    <input type="file" id="paymentProofInput" accept="image/*" onchange="handleProofFileSelect(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:font-bold file:bg-slate-900 file:text-white hover:file:bg-slate-800">
+                    <img id="paymentProofPreview" alt="Pratinjau Bukti Transfer" class="hidden mt-3 max-h-40 rounded-xl border border-slate-200 object-contain">
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-100 flex gap-2 shrink-0 bg-slate-50">
+                <button type="button" onclick="closeModal('paymentModal')" class="flex-1 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold">Batal</button>
+                <button type="button" onclick="confirmBookingSubmission()" class="flex-1 py-2.5 rounded-xl bg-[#1e463a] hover:bg-emerald-900 text-white text-xs font-bold">Kirim Bukti &amp; Kunci Jadwal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DAFTAR PESANAN -->
+    <div id="ordersModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <h3 class="text-base font-extrabold text-slate-900">Riwayat &amp; Verifikasi Pesanan</h3>
+                <button type="button" onclick="closeModal('ordersModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+            </div>
+            <div id="ordersListContainer" class="p-6 overflow-y-auto space-y-3 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- MODAL GANTI FOTO PART / UNIT -->
+    <div id="editPartImageModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <h3 id="editPartImageTitle" class="text-sm font-extrabold text-slate-900">Ganti Foto Kustomisasi</h3>
+                <button type="button" onclick="closeModal('editPartImageModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4 text-xs">
+                <img id="editPartImagePreview" alt="Pratinjau Foto" class="w-full h-44 object-cover rounded-2xl border border-slate-200 bg-slate-100">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Pilih Foto Baru dari Perangkat</label>
+                    <input type="file" id="partImageFileInput" accept="image/*" onchange="previewNewPartImage(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-slate-900 file:text-white">
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-100 flex gap-2 shrink-0 bg-slate-50">
+                <button type="button" onclick="resetPartImageToDefault()" class="py-2.5 px-3 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold">Reset Default</button>
+                <button type="button" onclick="savePartImageChange()" class="flex-1 py-2.5 px-4 rounded-xl bg-[#1e463a] hover:bg-emerald-900 text-white text-xs font-bold shadow-sm">Simpan Foto Baru</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GANTI LOGO -->
+    <div id="logoModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-xs">
+            <h3 class="text-base font-extrabold text-slate-900">Ganti Logo Brand</h3>
+            <input type="file" id="logoFileInput" accept="image/*" onchange="handleLogoUpload(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-slate-900 file:text-white">
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="resetBrandLogo()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold">Reset Bawaan</button>
+                <button type="button" onclick="closeModal('logoModal')" class="flex-1 py-2.5 rounded-xl bg-[#1e463a] text-white font-bold">Selesai</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KELOLA UNIT SEPEDA -->
+    <div id="manageBikesModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <h3 class="text-base font-extrabold text-slate-900">Kelola Unit Sepeda</h3>
+                <button type="button" onclick="closeModal('manageBikesModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-5 text-xs">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <p class="font-bold text-slate-900">Tambah Unit Sepeda Baru</p>
+                    <input type="text" id="newBikeName" placeholder="Nama Sepeda (misal: Fixie Classic 700c)" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="newBikeCategory" placeholder="Kategori (misal: Urban / Road)" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                        <input type="number" id="newBikePrice" placeholder="Tarif 3 Jam (misal: 40000)" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    </div>
+                    <input type="text" id="newBikeDesc" placeholder="Deskripsi singkat sepeda" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Foto Unit (Opsional)</label>
+                        <input type="file" id="newBikeImageInput" accept="image/*" class="w-full text-xs">
+                    </div>
+                    <button type="button" onclick="addNewBikeUnit()" class="w-full py-2.5 rounded-xl bg-[#1e463a] hover:bg-emerald-900 text-white font-bold">+ Tambahkan Unit</button>
+                </div>
+                <div>
+                    <p class="font-bold text-slate-900 mb-2">Daftar Unit Saat Ini</p>
+                    <div id="ownerBikesManageList" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KELOLA DAFTAR PART -->
+    <div id="managePartsModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <h3 class="text-base font-extrabold text-slate-900">Kelola Daftar Part &amp; Aksesoris</h3>
+                <button type="button" onclick="closeModal('managePartsModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4 text-xs">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <p class="font-bold text-slate-900">Tambah Item Baru</p>
+                    <select id="newPartType" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                        <option value="handlebar">Model Stang (Handlebar)</option>
+                        <option value="cargo">Keranjang / Rak Barang</option>
+                        <option value="accessory">Aksesoris Tambahan</option>
+                    </select>
+                    <input type="text" id="newPartName" placeholder="Nama Part / Aksesoris" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    <input type="number" id="newPartPrice" placeholder="Harga Sewa Tambahan (0 jika gratis)" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    <input type="text" id="newPartDesc"
