@@ -458,4 +458,1370 @@
                     </select>
                     <input type="text" id="newPartName" placeholder="Nama Part / Aksesoris" class="w-full px-3 py-2 rounded-xl border border-slate-300">
                     <input type="number" id="newPartPrice" placeholder="Harga Sewa Tambahan (0 jika gratis)" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                    <input type="text" id="newPartDesc"
+                    <input type="text" id="newPartDesc" placeholder="Deskripsi singkat" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    <button type="button" onclick="addNewPartItem()" class="w-full py-2.5 rounded-xl bg-[#1e463a] text-white font-bold">+ Tambah ke Katalog</button>
+                </div>
+                <div id="ownerPartsManageList" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PENGATURAN WA & REKENING PEMILIK -->
+    <div id="ownerSettingsModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <h3 class="text-base font-extrabold text-slate-900">Pengaturan WhatsApp &amp; Rekening</h3>
+                <button type="button" onclick="closeModal('ownerSettingsModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Nomor WhatsApp Admin (Format 628...)</label>
+                    <input type="text" id="ownerWhatsappInput" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                    <p class="font-bold text-slate-800">Tambah Rekening Bank</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="text" id="newBankName" placeholder="Bank (BCA)" class="px-2.5 py-2 rounded-xl border border-slate-300">
+                        <input type="text" id="newBankNumber" placeholder="No. Rekening" class="px-2.5 py-2 rounded-xl border border-slate-300">
+                        <input type="text" id="newBankHolder" placeholder="Atas Nama" class="px-2.5 py-2 rounded-xl border border-slate-300">
+                    </div>
+                    <button type="button" onclick="addBankAccount()" class="w-full py-2 rounded-xl bg-slate-900 text-white font-bold">+ Tambah Rekening</button>
+                </div>
+                <div id="ownerBankManageList" class="space-y-2"></div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-100 flex justify-end shrink-0 bg-slate-50">
+                <button type="button" onclick="saveOwnerSettings()" class="px-5 py-2.5 rounded-xl bg-[#1e463a] text-white text-xs font-bold">Simpan Pengaturan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                try { window.lucide.createIcons(); } catch (e) {}
+            }
+        }
+        window.addEventListener('load', refreshIcons);
+
+        // ==========================================
+        // KONFIGURASI FIREBASE CLOUD FIRESTORE
+        // ==========================================
+        window.USER_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyCQrp3lsAvZVlb26Rjso3bSAkHLLsnQza0",
+            authDomain: "urbancycling-palu.firebaseapp.com",
+            projectId: "urbancycling-palu",
+            storageBucket: "urbancycling-palu.firebasestorage.app",
+            messagingSenderId: "648312240892",
+            appId: "1:648312240892:web:be54dcfaecdb337d8a7579"
+        };
+
+        // ==========================================
+        // DATA KATALOG SEPEDA & PART KUSTOMISASI
+        // ==========================================
+        const DEFAULT_BIKES = [
+            {
+                id: 'urbantrail-mtb',
+                name: 'UrbanTrail MTB 27.5"',
+                category: 'MTB / Trail Ringan',
+                pricePer3Hours: 45000,
+                discount6Hours: 10000,
+                desc: 'Suspensi depan empuk, ban tapak sedang, lincah untuk aspal maupun jalur kerikil kota.',
+                image: 'https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'kalcer-commuter',
+                name: 'Kalcer Classic Commuter 700c',
+                category: 'City / Retro Kalcer',
+                pricePer3Hours: 40000,
+                discount6Hours: 10000,
+                desc: 'Rangka steel klasik santai, posisi berkendara tegak, pas untuk keliling sudut kota & ngopi.',
+                image: 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'minivelo-street',
+                name: 'MiniVelo Street 20"',
+                category: 'Compact Urban',
+                pricePer3Hours: 38000,
+                discount6Hours: 8000,
+                desc: 'Ringkas, akselerasi ringan di jalan padat, mudah dikendalikan untuk semua tinggi badan.',
+                image: 'https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=800&q=80'
+            }
+        ];
+
+        const DEFAULT_HANDLEBARS = [
+            {
+                id: 'hb-flat',
+                name: 'Flat Bar Standar',
+                price: 0,
+                desc: 'Kontrol presisi & posisi sporty bawaan unit.',
+                image: 'https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?auto=format&fit=crop&w=500&q=80'
+            },
+            {
+                id: 'hb-cruiser',
+                name: 'Mustache / Cruiser Bar',
+                price: 10000,
+                desc: 'Stang melengkung ke belakang, rileks & kalcer abis.',
+                image: 'https://images.unsplash.com/photo-1571068316344-75bc76f77890?auto=format&fit=crop&w=500&q=80'
+            },
+            {
+                id: 'hb-bmx',
+                name: 'High-Rise BMX Bar',
+                price: 12000,
+                desc: 'Tampilan street-retro ikonik dengan posisi tegak.',
+                image: 'https://images.unsplash.com/photo-1511994298241-608e28f14fde?auto=format&fit=crop&w=500&q=80'
+            }
+        ];
+
+        const DEFAULT_CARGO_PARTS = [
+            {
+                id: 'front-basket',
+                name: 'Keranjang Depan Alloy / Rotan',
+                price: 10000,
+                desc: 'Muat tas totebag, kamera, atau kopi take-away.',
+                image: 'https://images.unsplash.com/photo-1505705694340-019e1e335916?auto=format&fit=crop&w=500&q=80'
+            },
+            {
+                id: 'rear-rack',
+                name: 'Rak Belakang Pannier',
+                price: 10000,
+                desc: 'Rak besi kokoh untuk barang bawaan ekstra.',
+                image: 'https://images.unsplash.com/photo-1529422643029-d4585747aaf2?auto=format&fit=crop&w=500&q=80'
+            }
+        ];
+
+        const DEFAULT_ACCESSORIES = [
+            {
+                id: 'acc-retro-lamp',
+                name: 'Lampu Depan Bullet Retro LED',
+                price: 5000,
+                icon: 'sun',
+                desc: 'Lampu klasik terang untuk gowes sore hingga malam.'
+            },
+            {
+                id: 'acc-bell',
+                name: 'Bel Kuningan Klasik (Ting-Tong)',
+                price: 0,
+                icon: 'bell',
+                desc: 'Suara nyaring khas sepeda vintage kota.'
+            },
+            {
+                id: 'acc-lock',
+                name: 'Kunci Gembok Rantai & Helm',
+                price: 5000,
+                icon: 'shield-check',
+                desc: 'Keamanan parkir di cafe + helm urban.'
+            }
+        ];
+
+        const STORAGE_KEY = 'urbancycling_palu_state_v6';
+        const OWNER_PIN = '1899';
+
+        let BIKES = JSON.parse(JSON.stringify(DEFAULT_BIKES));
+        let HANDLEBARS = JSON.parse(JSON.stringify(DEFAULT_HANDLEBARS));
+        let CARGO_PARTS = JSON.parse(JSON.stringify(DEFAULT_CARGO_PARTS));
+        let ACCESSORIES = JSON.parse(JSON.stringify(DEFAULT_ACCESSORIES));
+
+        const ALL_HOURS = [
+            '07:00', '08:00', '09:00', '10:00', '11:00', '12:00',
+            '13:00', '14:00', '15:00', '16:00', '17:00', '18:00',
+            '19:00', '20:00', '21:00'
+        ];
+
+        function getTodayFormatted() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        const state = {
+            selectedBikeId: DEFAULT_BIKES[0].id,
+            selectedHandlebarId: DEFAULT_HANDLEBARS[0].id,
+            selectedCargoIds: [],
+            selectedAccessoryIds: ['acc-bell'],
+            customPartImages: {},
+            customLogoDataUrl: '',
+            selectedDate: getTodayFormatted(),
+            selectedDuration: 3,
+            selectedHours: [],
+            openHours: new Set(['07:00', '08:00', '09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00']),
+            closedDates: new Set(),
+            bookedSlotsByDate: {},
+            bufferSlotsByDate: {},
+            deliveryOption: 'basecamp',
+            deliveryAddress: '',
+            customerName: '',
+            customerWhatsapp: '',
+            ownerWhatsapp: '6281234567890',
+            bankAccounts: [
+                {
+                    id: 'bank-bca',
+                    bankName: 'BCA',
+                    accountNumber: '7890123456',
+                    accountHolder: 'UrbanCycling Palu',
+                    active: true
+                },
+                {
+                    id: 'bank-bri',
+                    bankName: 'BRI',
+                    accountNumber: '012301004567508',
+                    accountHolder: 'UrbanCycling Palu',
+                    active: true
+                }
+            ],
+            orders: [],
+            isOwnerMode: false,
+            partEditMode: false,
+            _lastSyncedAt: 0
+        };
+
+        let tempPaymentProofDataUrl = '';
+        let editingImageTarget = null;
+        let tempEditedImageDataUrl = '';
+
+        // ==========================================
+        // PERSISTENSI & SINKRONISASI FIREBASE FIRESTORE
+        // ==========================================
+        let isApplyingRemoteState = false;
+        let cloudSyncTimer = null;
+        window.firestoreDocRef = null;
+        window.firestoreSetDocFn = null;
+
+        function updateCloudSyncBadge(statusText, tone = 'ok') {
+            const badge = document.getElementById('cloudSyncBadge');
+            if (!badge) return;
+            if (!state.isOwnerMode) {
+                badge.classList.add('hidden');
+                return;
+            }
+            badge.classList.remove('hidden');
+            badge.textContent = statusText;
+            if (tone === 'saving') {
+                badge.className = 'text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-300 text-slate-950';
+            } else if (tone === 'error') {
+                badge.className = 'text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-rose-500 text-white';
+            } else {
+                badge.className = 'text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-300 text-slate-950';
+            }
+        }
+
+        function buildPersistedPayload() {
+            return {
+                version: 6,
+                updatedAt: Date.now(),
+                bikes: BIKES,
+                handlebars: HANDLEBARS,
+                cargoParts: CARGO_PARTS,
+                accessories: ACCESSORIES,
+                customPartImages: state.customPartImages || {},
+                customLogoDataUrl: state.customLogoDataUrl || '',
+                openHours: Array.from(state.openHours),
+                closedDates: Array.from(state.closedDates),
+                bookedSlotsByDate: state.bookedSlotsByDate || {},
+                bufferSlotsByDate: state.bufferSlotsByDate || {},
+                bankAccounts: state.bankAccounts || [],
+                ownerWhatsapp: state.ownerWhatsapp || '',
+                orders: state.orders || []
+            };
+        }
+
+        function applyPersistedPayload(parsed) {
+            if (!parsed || typeof parsed !== 'object') return false;
+            isApplyingRemoteState = true;
+            try {
+                if (Array.isArray(parsed.bikes) && parsed.bikes.length > 0) {
+                    BIKES = parsed.bikes;
+                    if (!BIKES.some(b => b.id === state.selectedBikeId)) {
+                        state.selectedBikeId = BIKES[0].id;
+                    }
+                }
+                if (Array.isArray(parsed.handlebars) && parsed.handlebars.length > 0) {
+                    HANDLEBARS = parsed.handlebars;
+                    if (!HANDLEBARS.some(h => h.id === state.selectedHandlebarId)) {
+                        state.selectedHandlebarId = HANDLEBARS[0].id;
+                    }
+                }
+                if (Array.isArray(parsed.cargoParts)) CARGO_PARTS = parsed.cargoParts;
+                if (Array.isArray(parsed.accessories)) ACCESSORIES = parsed.accessories;
+                if (parsed.customPartImages && typeof parsed.customPartImages === 'object') {
+                    state.customPartImages = parsed.customPartImages;
+                }
+                if (typeof parsed.customLogoDataUrl === 'string') {
+                    state.customLogoDataUrl = parsed.customLogoDataUrl;
+                }
+                if (Array.isArray(parsed.openHours)) {
+                    state.openHours = new Set(parsed.openHours);
+                }
+                if (Array.isArray(parsed.closedDates)) {
+                    state.closedDates = new Set(parsed.closedDates);
+                }
+                if (parsed.bookedSlotsByDate && typeof parsed.bookedSlotsByDate === 'object') {
+                    state.bookedSlotsByDate = parsed.bookedSlotsByDate;
+                }
+                if (parsed.bufferSlotsByDate && typeof parsed.bufferSlotsByDate === 'object') {
+                    state.bufferSlotsByDate = parsed.bufferSlotsByDate;
+                }
+                if (Array.isArray(parsed.bankAccounts) && parsed.bankAccounts.length > 0) {
+                    state.bankAccounts = parsed.bankAccounts;
+                }
+                if (typeof parsed.ownerWhatsapp === 'string') {
+                    state.ownerWhatsapp = parsed.ownerWhatsapp;
+                }
+                if (Array.isArray(parsed.orders)) {
+                    state.orders = parsed.orders;
+                }
+                return true;
+            } catch (err) {
+                return false;
+            } finally {
+                isApplyingRemoteState = false;
+            }
+        }
+
+        function applyCustomLogoUI() {
+            const customImg = document.getElementById('customBrandLogoImg');
+            const defaultSvg = document.getElementById('defaultBrandLogoSvg');
+            if (!customImg || !defaultSvg) return;
+            if (state.customLogoDataUrl && state.customLogoDataUrl.trim() !== '') {
+                customImg.src = state.customLogoDataUrl;
+                customImg.classList.remove('hidden');
+                defaultSvg.classList.add('hidden');
+            } else {
+                customImg.removeAttribute('src');
+                customImg.classList.add('hidden');
+                defaultSvg.classList.remove('hidden');
+            }
+        }
+
+        function refreshAllUI() {
+            applyCustomLogoUI();
+            renderBikeCatalog();
+            renderCustomParts();
+            renderScheduleSection();
+            renderDeliveryOptions();
+            updateSummary();
+            updateOrdersBadge();
+            refreshIcons();
+        }
+
+        window.state = state;
+        window.STORAGE_KEY = STORAGE_KEY;
+        window.applyPersistedPayload = applyPersistedPayload;
+        window.buildPersistedPayload = buildPersistedPayload;
+        window.refreshAllUI = refreshAllUI;
+        window.updateCloudSyncBadge = updateCloudSyncBadge;
+
+        async function pushStateToFirebase(payload) {
+            if (!window.firestoreDocRef || !window.firestoreSetDocFn) return false;
+            try {
+                await window.firestoreSetDocFn(window.firestoreDocRef, payload);
+                return true;
+            } catch (err) {
+                console.warn('Firestore write warning:', err);
+                return false;
+            }
+        }
+
+        function saveStateToStorage(immediateCloud = false) {
+            if (isApplyingRemoteState) return;
+            const payload = buildPersistedPayload();
+            state._lastSyncedAt = payload.updatedAt;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (err) {}
+
+            updateCloudSyncBadge('Menyimpan...', 'saving');
+            if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+            const delay = immediateCloud ? 50 : 350;
+            cloudSyncTimer = setTimeout(async () => {
+                const ok = await pushStateToFirebase(payload);
+                if (ok) {
+                    updateCloudSyncBadge('Firebase Live', 'ok');
+                } else {
+                    updateCloudSyncBadge('Cek Rules DB', 'error');
+                }
+            }, delay);
+        }
+
+        function loadStateFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return false;
+                return applyPersistedPayload(JSON.parse(raw));
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // ==========================================
+        // UTILITAS KOMPRESI GAMBAR & FORMAT RUPIAH
+        // ==========================================
+        function formatRupiah(num) {
+            return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toastNotification');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3400);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        function compressImageFile(file, maxWidth = 640, quality = 0.72) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = () => resolve(e.target.result);
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ==========================================
+        // RENDER KATALOG SEPEDA
+        // ==========================================
+        function renderBikeCatalog() {
+            const grid = document.getElementById('bikeCatalogGrid');
+            if (!grid) return;
+            grid.innerHTML = BIKES.map((bike) => {
+                const isSelected = state.selectedBikeId === bike.id;
+                const imgSrc = state.customPartImages['bike_' + bike.id] || bike.image;
+                return `
+                    <div onclick="selectBike('${bike.id}')" class="cursor-pointer rounded-2xl border-2 transition overflow-hidden flex flex-col justify-between ${isSelected ? 'border-[#1e463a] bg-emerald-50/40 shadow-md' : 'border-slate-200 bg-white hover:border-slate-300'}">
+                        <div>
+                            <div class="relative h-36 bg-slate-100 overflow-hidden">
+                                <img src="${imgSrc}" alt="${bike.name}" onerror="this.src='https://placehold.co/600x400/e2e8f0/475569?text=Sepeda'" class="w-full h-full object-cover">
+                                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/80 text-white">${bike.category}</span>
+                                ${state.isOwnerMode ? `<button type="button" onclick="event.stopPropagation(); openEditPartImageModal('bike_${bike.id}', '${bike.name}', '${imgSrc}')" class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[10px] font-extrabold shadow">Ganti Foto</button>` : ''}
+                            </div>
+                            <div class="p-3.5">
+                                <h3 class="font-bold text-sm text-slate-900">${bike.name}</h3>
+                                <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${bike.desc}</p>
+                            </div>
+                        </div>
+                        <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-extrabold text-[#1e463a]">${formatRupiah(bike.pricePer3Hours)}</span>
+                                <span class="text-[10px] text-slate-400 block">/ 3 jam pertama</span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${isSelected ? 'bg-[#1e463a] text-white' : 'bg-slate-100 text-slate-700'}">
+                                ${isSelected ? 'Dipilih' : 'Pilih'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectBike(bikeId) {
+            state.selectedBikeId = bikeId;
+            renderBikeCatalog();
+            updateSummary();
+        }
+
+        // ==========================================
+        // RENDER PART KUSTOMISASI & AKSESORIS
+        // ==========================================
+        function renderCustomParts() {
+            const hbContainer = document.getElementById('handlebarOptions');
+            if (hbContainer) {
+                hbContainer.innerHTML = HANDLEBARS.map((hb) => {
+                    const isSelected = state.selectedHandlebarId === hb.id;
+                    const imgSrc = state.customPartImages[hb.id] || hb.image;
+                    return `
+                        <div onclick="selectHandlebar('${hb.id}')" class="cursor-pointer rounded-2xl border-2 p-3 transition flex flex-col justify-between ${isSelected ? 'border-[#1e463a] bg-emerald-50/40' : 'border-slate-200 hover:border-slate-300'}">
+                            <div>
+                                <div class="relative h-24 rounded-xl overflow-hidden bg-slate-100 mb-2.5">
+                                    <img src="${imgSrc}" alt="${hb.name}" onerror="this.src='https://placehold.co/400x300/e2e8f0/475569?text=Stang'" class="w-full h-full object-cover">
+                                    ${state.partEditMode ? `<button type="button" onclick="event.stopPropagation(); openEditPartImageModal('${hb.id}', '${hb.name}', '${imgSrc}')" class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-bold">Foto</button>` : ''}
+                                </div>
+                                <p class="font-bold text-xs text-slate-900">${hb.name}</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">${hb.desc}</p>
+                            </div>
+                            <p class="mt-2 text-xs font-extrabold text-[#1e463a]">${hb.price === 0 ? 'Gratis (Standar)' : '+' + formatRupiah(hb.price)}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const cargoContainer = document.getElementById('cargoOptions');
+            if (cargoContainer) {
+                cargoContainer.innerHTML = CARGO_PARTS.map((cg) => {
+                    const isSelected = state.selectedCargoIds.includes(cg.id);
+                    const imgSrc = state.customPartImages[cg.id] || cg.image;
+                    return `
+                        <div onclick="toggleCargoPart('${cg.id}')" class="cursor-pointer rounded-2xl border-2 p-3 transition flex items-center gap-3 ${isSelected ? 'border-[#1e463a] bg-emerald-50/40' : 'border-slate-200 hover:border-slate-300'}">
+                            <div class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0">
+                                <img src="${imgSrc}" alt="${cg.name}" onerror="this.src='https://placehold.co/300x300/e2e8f0/475569?text=Part'" class="w-full h-full object-cover">
+                                ${state.partEditMode ? `<button type="button" onclick="event.stopPropagation(); openEditPartImageModal('${cg.id}', '${cg.name}', '${imgSrc}')" class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-bold">Foto</button>` : ''}
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-bold text-xs text-slate-900">${cg.name}</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">${cg.desc}</p>
+                                <p class="mt-1.5 text-xs font-extrabold text-[#1e463a]">+${formatRupiah(cg.price)}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const accContainer = document.getElementById('accessoryOptions');
+            if (accContainer) {
+                accContainer.innerHTML = ACCESSORIES.map((acc) => {
+                    const isSelected = state.selectedAccessoryIds.includes(acc.id);
+                    return `
+                        <div onclick="toggleAccessory('${acc.id}')" class="cursor-pointer rounded-2xl border-2 p-3 transition ${isSelected ? 'border-[#1e463a] bg-emerald-50/40' : 'border-slate-200 hover:border-slate-300'}">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-bold text-xs text-slate-900">${acc.name}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500">${acc.desc}</p>
+                            <p class="mt-2 text-xs font-extrabold text-[#1e463a]">${acc.price === 0 ? 'Termasuk' : '+' + formatRupiah(acc.price)}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function selectHandlebar(id) {
+            state.selectedHandlebarId = id;
+            renderCustomParts();
+            updateSummary();
+        }
+
+        function toggleCargoPart(id) {
+            const idx = state.selectedCargoIds.indexOf(id);
+            if (idx > -1) state.selectedCargoIds.splice(idx, 1);
+            else state.selectedCargoIds.push(id);
+            renderCustomParts();
+            updateSummary();
+        }
+
+        function toggleAccessory(id) {
+            const idx = state.selectedAccessoryIds.indexOf(id);
+            if (idx > -1) state.selectedAccessoryIds.splice(idx, 1);
+            else state.selectedAccessoryIds.push(id);
+            renderCustomParts();
+            updateSummary();
+        }
+
+        // ==========================================
+        // JADWAL SEWA & ATURAN PAKET > 3 JAM
+        // ==========================================
+        function selectDuration(hours) {
+            state.selectedDuration = hours;
+            state.selectedHours = [];
+            document.querySelectorAll('.dur-btn').forEach((btn) => {
+                const dur = Number(btn.dataset.dur);
+                if (dur === hours) {
+                    btn.className = 'dur-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition bg-[#1e463a] text-white border-[#1e463a]';
+                } else {
+                    btn.className = 'dur-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+                }
+            });
+            renderScheduleSection();
+            updateSummary();
+        }
+
+        function getBookedSetForDate(dateStr) {
+            return new Set(state.bookedSlotsByDate[dateStr] || []);
+        }
+
+        function getBufferSetForDate(dateStr) {
+            return new Set(state.bufferSlotsByDate[dateStr] || []);
+        }
+
+        function renderScheduleSection() {
+            const grid = document.getElementById('hoursGrid');
+            const closedNotice = document.getElementById('closedDateNotice');
+            if (!grid) return;
+
+            const isDateClosed = state.closedDates.has(state.selectedDate);
+            if (closedNotice) {
+                closedNotice.classList.toggle('hidden', !isDateClosed);
+            }
+
+            const bookedSet = getBookedSetForDate(state.selectedDate);
+            const bufferSet = getBufferSetForDate(state.selectedDate);
+
+            grid.innerHTML = ALL_HOURS.map((hour, idx) => {
+                const isOpenHour = state.openHours.has(hour);
+                const isBooked = bookedSet.has(hour);
+                const isBuffer = bufferSet.has(hour);
+                const isSelected = state.selectedHours.includes(hour);
+
+                let statusLabel = 'Tersedia';
+                let btnClass = 'bg-white border-slate-300 text-slate-800 hover:border-[#1e463a]';
+
+                if (isDateClosed && !state.isOwnerMode) {
+                    statusLabel = 'Libur';
+                    btnClass = 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed';
+                } else if (isBooked) {
+                    statusLabel = 'Terpesan';
+                    btnClass = 'bg-slate-200 border-slate-300 text-slate-500 ' + (state.isOwnerMode ? 'cursor-pointer' : 'cursor-not-allowed');
+                } else if (isBuffer) {
+                    statusLabel = 'Jeda Cek';
+                    btnClass = 'bg-amber-100 border-amber-300 text-amber-900 ' + (state.isOwnerMode ? 'cursor-pointer' : 'cursor-not-allowed');
+                } else if (!isOpenHour) {
+                    statusLabel = 'Tutup';
+                    btnClass = 'bg-slate-100 border-slate-200 text-slate-400 ' + (state.isOwnerMode ? 'cursor-pointer' : 'cursor-not-allowed');
+                }
+
+                if (isSelected) {
+                    statusLabel = idx === ALL_HOURS.indexOf(state.selectedHours[0]) ? 'Mulai' : 'Aktif';
+                    btnClass = 'bg-[#1e463a] border-[#1e463a] text-white shadow-sm';
+                }
+
+                return `
+                    <button type="button" onclick="handleHourClick('${hour}')" class="py-2.5 px-2 rounded-xl border text-center transition ${btnClass}">
+                        <span class="block text-xs font-extrabold">${hour}</span>
+                        <span class="block text-[10px] mt-0.5 font-medium">${statusLabel}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function handleHourClick(hour) {
+            const bookedSet = getBookedSetForDate(state.selectedDate);
+            const bufferSet = getBufferSetForDate(state.selectedDate);
+
+            // Mode Pemilik: kelola jam buka/tutup atau buka kunci slot
+            if (state.isOwnerMode) {
+                if (bookedSet.has(hour)) {
+                    bookedSet.delete(hour);
+                    state.bookedSlotsByDate[state.selectedDate] = Array.from(bookedSet);
+                    showToast(`Slot ${hour} dibuka kembali.`);
+                } else if (bufferSet.has(hour)) {
+                    bufferSet.delete(hour);
+                    state.bufferSlotsByDate[state.selectedDate] = Array.from(bufferSet);
+                    showToast(`Jeda cek ${hour} dihapus.`);
+                } else if (state.openHours.has(hour)) {
+                    state.openHours.delete(hour);
+                    showToast(`Jam operasional ${hour} ditutup.`);
+                } else {
+                    state.openHours.add(hour);
+                    showToast(`Jam operasional ${hour} dibuka.`);
+                }
+                saveStateToStorage(true);
+                renderScheduleSection();
+                return;
+            }
+
+            if (state.closedDates.has(state.selectedDate)) {
+                showToast('Tanggal ini sedang tutup operasional.');
+                return;
+            }
+
+            // Aturan: Jam tutup operasional TIDAK BISA dipilih sebagai jam mulai sewa (untuk semua paket)
+            if (!state.openHours.has(hour) || bookedSet.has(hour) || bufferSet.has(hour)) {
+                showToast('Jam mulai harus dipilih pada slot jam operasional yang tersedia.');
+                return;
+            }
+
+            const startIndex = ALL_HOURS.indexOf(hour);
+            const neededSlots = state.selectedDuration;
+            const candidateHours = [];
+
+            for (let i = 0; i < neededSlots; i++) {
+                const slotHour = ALL_HOURS[startIndex + i];
+                if (!slotHour) {
+                    showToast(`Durasi ${neededSlots} jam melewati batas akhir hari (21:00). Pilih jam mulai lebih awal.`);
+                    return;
+                }
+                if (bookedSet.has(slotHour) || bufferSet.has(slotHour)) {
+                    showToast(`Slot ${slotHour} sudah terpesan atau dalam jeda pembersihan.`);
+                    return;
+                }
+                // Paket 3 jam wajib semua slot di jam buka; paket > 3 jam mengabaikan jam tutup pada lanjutan/akhir sewa
+                if (state.selectedDuration <= 3 && !state.openHours.has(slotHour)) {
+                    showToast(`Slot ${slotHour} tutup operasional. Gunakan paket 6/9/12 jam untuk melewati jam istirahat.`);
+                    return;
+                }
+                candidateHours.push(slotHour);
+            }
+
+            state.selectedHours = candidateHours;
+            renderScheduleSection();
+            updateSummary();
+        }
+
+        function toggleSelectedDateClosed() {
+            if (!state.isOwnerMode) return;
+            if (state.closedDates.has(state.selectedDate)) {
+                state.closedDates.delete(state.selectedDate);
+                showToast(`Tanggal ${state.selectedDate} dibuka kembali.`);
+            } else {
+                state.closedDates.add(state.selectedDate);
+                showToast(`Tanggal ${state.selectedDate} ditandai LIBUR.`);
+            }
+            saveStateToStorage(true);
+            renderScheduleSection();
+        }
+
+        // ==========================================
+        // PENGAMBILAN & ANTAR-JEMPUT (MAKS 1 UNIT)
+        // ==========================================
+        function renderDeliveryOptions() {
+            const grid = document.getElementById('deliveryOptionsGrid');
+            const addrBox = document.getElementById('deliveryAddressBox');
+            if (!grid) return;
+
+            const options = [
+                {
+                    id: 'basecamp',
+                    title: 'Ambil Sendiri di Basecamp',
+                    fee: 0,
+                    desc: 'Gratis — Ambil & kembalikan unit langsung di Basecamp UrbanCycling Palu.'
+                },
+                {
+                    id: 'delivery',
+                    title: 'Layanan Antar-Jemput Kota Palu',
+                    fee: 15000,
+                    desc: 'Unit diantar & dijemput ke lokasi Anda (Maksimal 1 unit sepeda per pesanan).'
+                }
+            ];
+
+            grid.innerHTML = options.map((opt) => {
+                const isSelected = state.deliveryOption === opt.id;
+                return `
+                    <div onclick="selectDeliveryOption('${opt.id}')" class="cursor-pointer rounded-2xl border-2 p-4 transition ${isSelected ? 'border-[#1e463a] bg-emerald-50/40' : 'border-slate-200 hover:border-slate-300'}">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-bold text-xs text-slate-900">${opt.title}</span>
+                            <span class="text-xs font-extrabold text-[#1e463a]">${opt.fee === 0 ? 'Gratis' : '+' + formatRupiah(opt.fee)}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 leading-relaxed">${opt.desc}</p>
+                    </div>
+                `;
+            }).join('');
+
+            if (addrBox) {
+                addrBox.classList.toggle('hidden', state.deliveryOption !== 'delivery');
+            }
+        }
+
+        function selectDeliveryOption(optId) {
+            state.deliveryOption = optId;
+            renderDeliveryOptions();
+            updateSummary();
+        }
+
+        // ==========================================
+        // RINGKASAN HARGA & CHECKOUT
+        // ==========================================
+        function calculateTotalPrice() {
+            const bike = BIKES.find(b => b.id === state.selectedBikeId) || BIKES[0];
+            const multiplier = state.selectedDuration / 3;
+            let bikeCost = bike.pricePer3Hours * multiplier;
+            if (state.selectedDuration >= 6 && bike.discount6Hours) {
+                bikeCost -= bike.discount6Hours;
+            }
+
+            const hb = HANDLEBARS.find(h => h.id === state.selectedHandlebarId);
+            const hbCost = hb ? hb.price : 0;
+
+            const cargoCost = state.selectedCargoIds.reduce((sum, id) => {
+                const item = CARGO_PARTS.find(c => c.id === id);
+                return sum + (item ? item.price : 0);
+            }, 0);
+
+            const accCost = state.selectedAccessoryIds.reduce((sum, id) => {
+                const item = ACCESSORIES.find(a => a.id === id);
+                return sum + (item ? item.price : 0);
+            }, 0);
+
+            const deliveryCost = state.deliveryOption === 'delivery' ? 15000 : 0;
+            return {
+                bike,
+                bikeCost,
+                hb,
+                hbCost,
+                cargoCost,
+                accCost,
+                deliveryCost,
+                total: bikeCost + hbCost + cargoCost + accCost + deliveryCost
+            };
+        }
+
+        function updateSummary() {
+            const container = document.getElementById('summaryContent');
+            const totalEl = document.getElementById('summaryTotalPrice');
+            if (!container || !totalEl) return;
+
+            const calc = calculateTotalPrice();
+            const scheduleText = state.selectedHours.length > 0
+                ? `${state.selectedDate} (${state.selectedHours[0]} — ${state.selectedDuration} Jam)`
+                : `${state.selectedDate} (Belum pilih jam)`;
+
+            container.innerHTML = `
+                <div class="flex justify-between">
+                    <span>Unit Sepeda (1 Unit):</span>
+                    <span class="font-bold text-slate-900 text-right">${calc.bike.name}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Tarif (${state.selectedDuration} Jam):</span>
+                    <span class="font-bold text-slate-900">${formatRupiah(calc.bikeCost)}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Stang (${calc.hb ? calc.hb.name : '-'}):</span>
+                    <span class="font-bold text-slate-900">${formatRupiah(calc.hbCost)}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Keranjang / Rak &amp; Aksesoris:</span>
+                    <span class="font-bold text-slate-900">${formatRupiah(calc.cargoCost + calc.accCost)}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Jadwal:</span>
+                    <span class="font-bold text-slate-900 text-right">${scheduleText}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Pengambilan:</span>
+                    <span class="font-bold text-slate-900">${state.deliveryOption === 'delivery' ? 'Antar-Jemput (+Rp 15.000)' : 'Ambil di Basecamp'}</span>
+                </div>
+            `;
+
+            totalEl.textContent = formatRupiah(calc.total);
+        }
+
+        function handleProceedBooking() {
+            if (state.selectedHours.length === 0) {
+                showToast('Silakan pilih jam mulai sewa terlebih dahulu.');
+                return;
+            }
+            if (!state.customerName.trim() || !state.customerWhatsapp.trim()) {
+                showToast('Lengkapi Nama Lengkap dan Nomor WhatsApp penyewa.');
+                return;
+            }
+            if (state.deliveryOption === 'delivery' && !state.deliveryAddress.trim()) {
+                showToast('Isi alamat lengkap untuk layanan antar-jemput.');
+                return;
+            }
+
+            const calc = calculateTotalPrice();
+            document.getElementById('paymentModalTotal').textContent = formatRupiah(calc.total);
+
+            const bankListEl = document.getElementById('bankAccountsList');
+            bankListEl.innerHTML = state.bankAccounts.filter(b => b.active).map(b => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <span class="font-extrabold text-slate-900">${b.bankName}</span> — <span class="font-mono font-bold text-emerald-900">${b.accountNumber}</span>
+                        <span class="block text-[11px] text-slate-500">a.n. ${b.accountHolder}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            tempPaymentProofDataUrl = '';
+            document.getElementById('paymentProofInput').value = '';
+            document.getElementById('paymentProofPreview').classList.add('hidden');
+            openModal('paymentModal');
+        }
+
+        async function handleProofFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            tempPaymentProofDataUrl = await compressImageFile(file, 540, 0.7);
+            const prev = document.getElementById('paymentProofPreview');
+            prev.src = tempPaymentProofDataUrl;
+            prev.classList.remove('hidden');
+        }
+
+        function confirmBookingSubmission() {
+            if (!tempPaymentProofDataUrl) {
+                showToast('Mohon unggah foto bukti transfer terlebih dahulu.');
+                return;
+            }
+
+            const calc = calculateTotalPrice();
+            const orderId = 'UC-' + String(Date.now()).slice(-6);
+
+            // Kunci jam sewa & 1 jam jeda pembersihan setelahnya
+            const bookedSet = getBookedSetForDate(state.selectedDate);
+            const bufferSet = getBufferSetForDate(state.selectedDate);
+            state.selectedHours.forEach(h => bookedSet.add(h));
+
+            const lastHour = state.selectedHours[state.selectedHours.length - 1];
+            const afterIdx = ALL_HOURS.indexOf(lastHour) + 1;
+            if (ALL_HOURS[afterIdx]) {
+                bufferSet.add(ALL_HOURS[afterIdx]);
+            }
+
+            state.bookedSlotsByDate[state.selectedDate] = Array.from(bookedSet);
+            state.bufferSlotsByDate[state.selectedDate] = Array.from(bufferSet);
+
+            const newOrder = {
+                id: orderId,
+                createdAt: new Date().toLocaleString('id-ID'),
+                customerName: state.customerName.trim(),
+                customerWhatsapp: state.customerWhatsapp.trim(),
+                bikeName: calc.bike.name,
+                date: state.selectedDate,
+                hours: [...state.selectedHours],
+                duration: state.selectedDuration,
+                deliveryOption: state.deliveryOption,
+                deliveryAddress: state.deliveryAddress.trim(),
+                totalPrice: calc.total,
+                proofImage: tempPaymentProofDataUrl,
+                status: 'Menunggu Verifikasi'
+            };
+
+            state.orders.unshift(newOrder);
+            state.selectedHours = [];
+            saveStateToStorage(true);
+
+            closeModal('paymentModal');
+            refreshAllUI();
+            showToast(`Pesanan ${orderId} berhasil dikirim & jadwal dikunci!`);
+        }
+
+        function updateOrdersBadge() {
+            const badge = document.getElementById('ordersCountBadge');
+            if (badge) badge.textContent = state.orders.length;
+        }
+
+        function openOrdersModal() {
+            const container = document.getElementById('ordersListContainer');
+            if (!container) return;
+
+            if (state.orders.length === 0) {
+                container.innerHTML = `<p class="text-center text-slate-500 py-8">Belum ada pesanan tercatat.</p>`;
+            } else {
+                container.innerHTML = state.orders.map((ord, idx) => `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-extrabold text-slate-900">${ord.id} — ${ord.customerName} (${ord.customerWhatsapp})</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${ord.status === 'Terverifikasi' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}">${ord.status}</span>
+                        </div>
+                        <p class="text-slate-600">${ord.bikeName} | ${ord.date} (${ord.hours[0]} • ${ord.duration} Jam) | Total: <strong>${formatRupiah(ord.totalPrice)}</strong></p>
+                        ${ord.deliveryOption === 'delivery' ? `<p class="text-slate-600">Antar-Jemput (1 Unit): ${ord.deliveryAddress}</p>` : ''}
+                        ${ord.proofImage ? `<img src="${ord.proofImage}" alt="Bukti Transfer" class="max-h-36 rounded-xl border border-slate-300">` : ''}
+                        ${state.isOwnerMode ? `
+                            <div class="flex gap-2 pt-2">
+                                <button type="button" onclick="verifyOrderStatus(${idx}, 'Terverifikasi')" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-bold">Verifikasi Lunas</button>
+                                <button type="button" onclick="deleteOrderRecord(${idx})" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold">Hapus</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+            }
+            openModal('ordersModal');
+        }
+
+        function verifyOrderStatus(index, status) {
+            if (!state.orders[index]) return;
+            state.orders[index].status = status;
+            saveStateToStorage(true);
+            openOrdersModal();
+            showToast('Status pesanan diperbarui.');
+        }
+
+        function deleteOrderRecord(index) {
+            state.orders.splice(index, 1);
+            saveStateToStorage(true);
+            openOrdersModal();
+            updateOrdersBadge();
+            showToast('Data pesanan dihapus.');
+        }
+
+        // ==========================================
+        // KONTROL MODE PEMILIK (PIN 1899)
+        // ==========================================
+        function toggleOwnerMode() {
+            if (state.isOwnerMode) {
+                state.isOwnerMode = false;
+                state.partEditMode = false;
+                updateOwnerUI();
+                refreshAllUI();
+                showToast('Keluar dari Mode Pemilik.');
+            } else {
+                document.getElementById('ownerPinInput').value = '';
+                openModal('ownerPinModal');
+                setTimeout(() => document.getElementById('ownerPinInput').focus(), 100);
+            }
+        }
+
+        function submitOwnerPin() {
+            const val = document.getElementById('ownerPinInput').value.trim();
+            if (val === OWNER_PIN) {
+                state.isOwnerMode = true;
+                closeModal('ownerPinModal');
+                updateOwnerUI();
+                refreshAllUI();
+                updateCloudSyncBadge('Firebase Live', 'ok');
+                showToast('Mode Pemilik Aktif! Perubahan otomatis tersimpan ke Firebase.');
+            } else {
+                showToast('PIN salah. Coba lagi.');
+            }
+        }
+
+        function updateOwnerUI() {
+            const isOwner = state.isOwnerMode;
+            document.getElementById('ownerControlBar').classList.toggle('hidden', !isOwner);
+            document.getElementById('ownerAddBikeQuickBtn').classList.toggle('hidden', !isOwner);
+            document.getElementById('ownerPartControls').classList.toggle('hidden', !isOwner);
+            document.getElementById('ownerToggleClosedDateBtn').classList.toggle('hidden', !isOwner);
+            document.getElementById('ownerHourHint').classList.toggle('hidden', !isOwner);
+            document.getElementById('ownerModeBtnText').textContent = isOwner ? 'Keluar Pemilik' : 'Mode Pemilik';
+            if (!isOwner) updateCloudSyncBadge('', 'ok');
+        }
+
+        function togglePartEditMode() {
+            state.partEditMode = !state.partEditMode;
+            renderCustomParts();
+            showToast(state.partEditMode ? 'Klik tombol Foto pada item part untuk mengganti gambar.' : 'Mode edit foto part dimatikan.');
+        }
+
+        function openEditPartImageModal(targetKey, title, currentSrc) {
+            editingImageTarget = targetKey;
+            tempEditedImageDataUrl = '';
+            document.getElementById('editPartImageTitle').textContent = 'Ganti Foto: ' + title;
+            document.getElementById('editPartImagePreview').src = currentSrc;
+            document.getElementById('partImageFileInput').value = '';
+            openModal('editPartImageModal');
+        }
+
+        async function previewNewPartImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            tempEditedImageDataUrl = await compressImageFile(file, 640, 0.75);
+            document.getElementById('editPartImagePreview').src = tempEditedImageDataUrl;
+        }
+
+        function savePartImageChange() {
+            if (!editingImageTarget || !tempEditedImageDataUrl) {
+                showToast('Pilih foto baru terlebih dahulu.');
+                return;
+            }
+            state.customPartImages[editingImageTarget] = tempEditedImageDataUrl;
+            saveStateToStorage(true);
+            closeModal('editPartImageModal');
+            refreshAllUI();
+            showToast('Foto baru berhasil disimpan ke Firebase!');
+        }
+
+        function resetPartImageToDefault() {
+            if (!editingImageTarget) return;
+            delete state.customPartImages[editingImageTarget];
+            saveStateToStorage(true);
+            closeModal('editPartImageModal');
+            refreshAllUI();
+            showToast('Foto dikembalikan ke bawaan.');
+        }
+
+        function openLogoModal() {
+            openModal('logoModal');
+        }
+
+        async function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            state.customLogoDataUrl = await compressImageFile(file, 256, 0.8);
+            saveStateToStorage(true);
+            applyCustomLogoUI();
+            showToast('Logo brand diperbarui!');
+        }
+
+        function resetBrandLogo() {
+            state.customLogoDataUrl = '';
+            saveStateToStorage(true);
+            applyCustomLogoUI();
+            showToast('Logo dikembalikan ke bawaan.');
+        }
+
+        function openManageBikesModal() {
+            const list = document.getElementById('ownerBikesManageList');
+            if (list) {
+                list.innerHTML = BIKES.map((b, idx) => `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200">
+                        <div>
+                            <span class="font-bold text-slate-900">${b.name}</span>
+                            <span class="block text-[11px] text-slate-500">${b.category} • ${formatRupiah(b.pricePer3Hours)}/3 jam</span>
+                        </div>
+                        ${BIKES.length > 1 ? `<button type="button" onclick="removeBikeUnit(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-bold">Hapus</button>` : ''}
+                    </div>
+                `).join('');
+            }
+            openModal('manageBikesModal');
+        }
+
+        async function addNewBikeUnit() {
+            const name = document.getElementById('newBikeName').value.trim();
+            const category = document.getElementById('newBikeCategory').value.trim() || 'Urban Custom';
+            const price = Number(document.getElementById('newBikePrice').value) || 40000;
+            const desc = document.getElementById('newBikeDesc').value.trim() || 'Unit sepeda nyaman untuk keliling kota Palu.';
+            const fileInput = document.getElementById('newBikeImageInput');
+
+            if (!name) {
+                showToast('Masukkan nama unit sepeda.');
+                return;
+            }
+
+            let imageUrl = 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=800&q=80';
+            if (fileInput.files && fileInput.files[0]) {
+                imageUrl = await compressImageFile(fileInput.files[0], 640, 0.75);
+            }
+
+            BIKES.push({
+                id: 'bike-' + Date.now(),
+                name,
+                category,
+                pricePer3Hours: price,
+                discount6Hours: 10000,
+                desc,
+                image: imageUrl
+            });
+
+            document.getElementById('newBikeName').value = '';
+            document.getElementById('newBikeCategory').value = '';
+            document.getElementById('newBikePrice').value = '';
+            document.getElementById('newBikeDesc').value = '';
+            fileInput.value = '';
+
+            saveStateToStorage(true);
+            openManageBikesModal();
+            refreshAllUI();
+            showToast('Unit sepeda baru ditambahkan!');
+        }
+
+        function removeBikeUnit(index) {
+            if (BIKES.length <= 1) return;
+            BIKES.splice(index, 1);
+            if (!BIKES.some(b => b.id === state.selectedBikeId)) {
+                state.selectedBikeId = BIKES[0].id;
+            }
+            saveStateToStorage(true);
+            openManageBikesModal();
+            refreshAllUI();
+            showToast('Unit sepeda dihapus.');
+        }
+
+        function openManagePartsModal() {
+            const list = document.getElementById('ownerPartsManageList');
+            if (list) {
+                const all = [
+                    ...HANDLEBARS.map(i => ({ ...i, _type: 'handlebar', _label: 'Stang' })),
+                    ...CARGO_PARTS.map(i => ({ ...i, _type: 'cargo', _label: 'Keranjang/Rak' })),
+                    ...ACCESSORIES.map(i => ({ ...i, _type: 'accessory', _label: 'Aksesoris' }))
+                ];
+                list.innerHTML = all.map(item => `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-emerald-800">${item._label}</span>
+                            <p class="font-bold text-slate-900">${item.name} (${formatRupiah(item.price)})</p>
+                        </div>
+                        <button type="button" onclick="deletePartItem('${item._type}', '${item.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-bold">Hapus</button>
+                    </div>
+                `).join('');
+            }
+            openModal('managePartsModal');
+        }
+
+        function addNewPartItem() {
+            const type = document.getElementById('newPartType').value;
+            const name = document.getElementById('newPartName').value.trim();
+            const price = Number(document.getElementById('newPartPrice').value) || 0;
+            const desc = document.getElementById('newPartDesc').value.trim() || 'Part kustomisasi UrbanCycling.';
+            if (!name) {
+                showToast('Masukkan nama part/aksesoris.');
+                return;
+            }
+
+            const newItem = {
+                id: 'part-' + Date.now(),
+                name,
+                price,
+                desc,
+                image: 'https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?auto=format&fit=crop&w=500&q=80'
+            };
+
+            if (type === 'handlebar') HANDLEBARS.push(newItem);
+            else if (type === 'cargo') CARGO_PARTS.push(newItem);
+            else ACCESSORIES.push(newItem);
+
+            document.getElementById('newPartName').value = '';
+            document.getElementById('newPartPrice').value = '';
+            document.getElementById('newPartDesc').value = '';
+
+            saveStateToStorage(true);
+            openManagePartsModal();
+            refreshAllUI();
+            showToast('Item kustomisasi ditambahkan!');
+        }
+
+        function deletePartItem(type, id) {
+            if (type === 'handlebar' && HANDLEBARS.length > 1) {
+                HANDLEBARS = HANDLEBARS.filter(i => i.id !== id);
+            } else if (type === 'cargo') {
+                CARGO_PARTS = CARGO_PARTS.filter(i => i.id !== id);
+            } else if (type === 'accessory') {
+                ACCESSORIES = ACCESSORIES.filter(i => i.id !== id);
+            }
+            saveStateToStorage(true);
+            openManagePartsModal();
+            refreshAllUI();
+            showToast('Item dihapus.');
+        }
+
+        function openOwnerSettingsModal() {
+            document.getElementById('ownerWhatsappInput').value = state.ownerWhatsapp;
+            renderBankManageList();
+            openModal('ownerSettingsModal');
+        }
+
+        function renderBankManageList() {
+            const list = document.getElementById('ownerBankManageList');
+            if (!list) return;
+            list.innerHTML = state.bankAccounts.map((b, idx) => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200">
+                    <span><strong>${b.bankName}</strong> — ${b.accountNumber} (${b.accountHolder})</span>
+                    <button type="button" onclick="removeBankAccount(${idx})" class="px-2 py-1 rounded bg-rose-100 text-rose-800 font-bold">Hapus</button>
+                </div>
+            `).join('');
+        }
+
+        function addBankAccount() {
+            const bankName = document.getElementById('newBankName').value.trim();
+            const accountNumber = document.getElementById('newBankNumber').value.trim();
+            const accountHolder = document.getElementById('newBankHolder').value.trim() || 'UrbanCycling Palu';
+            if (!bankName || !accountNumber) return;
+            state.bankAccounts.push({
+                id: 'bank-' + Date.now(),
+                bankName,
+                accountNumber,
+                accountHolder,
+                active: true
+            });
+            document.getElementById('newBankName').value = '';
+            document.getElementById('newBankNumber').value = '';
+            document.getElementById('newBankHolder').value = '';
+            renderBankManageList();
+        }
+
+        function removeBankAccount(idx) {
+            state.bankAccounts.splice(idx, 1);
+            renderBankManageList();
+        }
+
+        function saveOwnerSettings() {
+            state.ownerWhatsapp = document.getElementById('ownerWhatsappInput').value.trim();
+            saveStateToStorage(true);
+            closeModal('ownerSettingsModal');
+            showToast('Pengaturan pemilik tersimpan!');
+        }
+
+        // ==========================================
+        // INISIALISASI HALAMAN
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            state.isOwnerMode = false;
+            state.partEditMode = false;
+
+            loadStateFromStorage();
+
+            const dateInput = document.getElementById('bookingDate');
+            if (dateInput) {
+                dateInput.value = state.selectedDate;
+                dateInput.min = getTodayFormatted();
+                dateInput.addEventListener('change', (e) => {
+                    state.selectedDate = e.target.value;
+                    state.selectedHours = [];
+                    renderScheduleSection();
+                    updateSummary();
+                });
+            }
+
+            const customerNameInput = document.getElementById('customerName');
+            if (customerNameInput) {
+                customerNameInput.addEventListener('input', (e) => {
+                    state.customerName = e.target.value;
+                });
+            }
+
+            const customerWhatsappInput = document.getElementById('customerWhatsapp');
+            if (customerWhatsappInput) {
+                customerWhatsappInput.addEventListener('input', (e) => {
+                    state.customerWhatsapp = e.target.value;
+                });
+            }
+
+            updateOwnerUI();
+            refreshAllUI();
+        });
+    </script>
+
+    <!-- Firebase SDK v11 Module untuk Sinkronisasi Database Real-Time -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        try {
+            const firebaseConfig = window.USER_FIREBASE_CONFIG;
+            const firebaseApp = initializeApp(firebaseConfig);
+            const firestoreDb = getFirestore(firebaseApp);
+            const appStateDoc = doc(firestoreDb, "urbancycling_store", "site_config_v1");
+
+            window.firestoreDocRef = appStateDoc;
+            window.firestoreSetDocFn = setDoc;
+
+            getDoc(appStateDoc).then((snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    if (window.applyPersistedPayload && window.applyPersistedPayload(data)) {
+                        try { localStorage.setItem(window.STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+                        if (window.refreshAllUI) window.refreshAllUI();
+                    }
+                } else if (window.buildPersistedPayload) {
+                    setDoc(appStateDoc, window.buildPersistedPayload()).catch(() => {});
+                }
+            }).catch((err) => {
+                console.warn("Firestore initial read warning:", err);
+            });
+
+            onSnapshot(appStateDoc, (snap) => {
+                if (!snap.exists()) return;
+                const remoteData = snap.data();
+                if (!remoteData || typeof remoteData !== 'object') return;
+                const currentState = window.state;
+                if (remoteData.updatedAt && currentState && currentState._lastSyncedAt && remoteData.updatedAt <= currentState._lastSyncedAt) {
+                    return;
+                }
+                if (window.applyPersistedPayload && window.applyPersistedPayload(remoteData)) {
+                    try { localStorage.setItem(window.STORAGE_KEY, JSON.stringify(remoteData)); } catch (e) {}
+                    if (window.refreshAllUI) window.refreshAllUI();
+                }
+            }, (err) => {
+                console.warn("Firestore snapshot listener warning:", err);
+                if (window.updateCloudSyncBadge) window.updateCloudSyncBadge('Offline / Cek Rules', 'error');
+            });
+        } catch (initErr) {
+            console.error("Firebase init error:", initErr);
+        }
+    </script>
+</body>
+</html>
