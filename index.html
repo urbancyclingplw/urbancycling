@@ -3,306 +3,428 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UrbanCycling Palu — Penyewaan Sepeda Kalcer & Custom Ride</title>
+    <title>UrbanCycling — Ride The Culture | Penyewaan Sepeda Kalcer Palu</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --cream-bg: #f6f0de;
+            --cream-card: #fbf8ef;
+            --forest: #1c473a;
+            --forest-dark: #133329;
+            --terracotta: #d95d39;
+            --terracotta-dark: #b94827;
+            --mustard: #e6a82e;
+            --ink: #172a23;
+        }
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
-            color: #0f172a;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--cream-bg);
+            background-image: radial-gradient(rgba(28, 71, 58, 0.08) 1px, transparent 1px);
+            background-size: 16px 16px;
+            color: var(--ink);
+        }
+        .font-display {
+            font-family: 'Fraunces', Georgia, serif;
+        }
+        .retro-card {
+            background-color: #ffffff;
+            border: 2px solid #1c473a;
+            box-shadow: 4px 4px 0px #1c473a;
+        }
+        .retro-hero {
+            background-color: #1c473a;
+            border: 2px solid #133329;
+            box-shadow: 6px 6px 0px #d95d39;
+        }
+        .retro-btn-primary {
+            background-color: #d95d39;
+            border: 2px solid #133329;
+            box-shadow: 3px 3px 0px #133329;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+        }
+        .retro-btn-primary:hover {
+            background-color: #c74e2b;
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0px #133329;
+        }
+        .retro-btn-primary:active {
+            transform: translate(1px, 1px);
+            box-shadow: 1px 1px 0px #133329;
+        }
+        .retro-pill {
+            background-color: #fbf8ef;
+            border: 1.5px solid #1c473a;
+            box-shadow: 2px 2px 0px #1c473a;
+        }
+        .bike-card-selected {
+            border: 2.5px solid #d95d39 !important;
+            box-shadow: 4px 4px 0px #d95d39 !important;
+            background-color: #fffaf6 !important;
+        }
+        .bike-card-normal {
+            border: 2px solid #1c473a;
+            box-shadow: 3px 3px 0px rgba(28, 71, 58, 0.25);
         }
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
         }
         ::-webkit-scrollbar-track {
-            background: #f1f5f9;
+            background: #ede5ce;
         }
         ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
+            background: #1c473a;
             border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased selection:bg-emerald-700 selection:text-white">
+<body class="antialiased selection:bg-[#d95d39] selection:text-white">
 
-    <!-- Header & Navigasi -->
-    <header class="bg-white/95 backdrop-blur border-b border-slate-200 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <!-- Brand & Logo -->
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-[#1e463a] flex items-center justify-center text-white shadow-md overflow-hidden shrink-0">
+    <!-- TOP NAVBAR -->
+    <header class="bg-[#fbf8ef]/95 backdrop-blur border-b-2 border-[#1c473a] sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-2">
+            <!-- Brand Logo & Tagline -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-[#1c473a] border border-[#133329] flex items-center justify-center text-white overflow-hidden shrink-0">
                     <img id="customBrandLogoImg" alt="Logo UrbanCycling" class="w-full h-full object-cover hidden">
-                    <svg id="defaultBrandLogoSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-emerald-200">
+                    <svg id="defaultBrandLogoSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-[#f6f0de]">
                         <circle cx="5.5" cy="17.5" r="3.5"/>
                         <circle cx="18.5" cy="17.5" r="3.5"/>
                         <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/>
                     </svg>
                 </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">UrbanCycling</h1>
-                        <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-emerald-100 text-emerald-900">Palu</span>
-                    </div>
-                    <p class="text-xs text-slate-500">Custom Kalcer Ride &amp; Jelajah Sudut Kota</p>
+                <div class="flex items-center gap-2 truncate">
+                    <span class="font-display text-lg sm:text-xl font-black tracking-tight text-[#1c473a] leading-none">
+                        Urban<span class="text-[#d95d39]">Cycling</span>
+                    </span>
+                    <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-[#f6f0de] text-[#1c473a] border border-[#1c473a]">
+                        RIDE THE CULTURE
+                    </span>
                 </div>
             </div>
-
-            <!-- Status & Tombol Aksi -->
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200">
-                    <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-                    Tersedia Layanan Antar-Jemput
-                </span>
-
-                <button type="button" onclick="openOrdersModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
-                    <i data-lucide="receipt" class="w-4 h-4 text-slate-600"></i>
+            <!-- Kanan: Tombol Pesanan Compact -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openOrdersModal()" class="retro-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-extrabold text-[#1c473a] hover:bg-[#f3ebd3] transition">
+                    <i data-lucide="receipt-text" class="w-3.5 h-3.5 text-[#d95d39]"></i>
                     <span>Pesanan</span>
-                    <span id="ordersCountBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-800 text-white">0</span>
-                </button>
-
-                <button type="button" id="ownerModeBtn" onclick="toggleOwnerMode()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition shadow-sm">
-                    <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-300"></i>
-                    <span id="ownerModeBtnText">Mode Pemilik</span>
-                    <span id="cloudSyncBadge" class="hidden text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-300 text-slate-950">Firebase Live</span>
+                    <span id="ordersCountBadge" class="min-w-[18px] h-[18px] px-1 rounded-full bg-[#d95d39] text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Banner Khusus Pemilik (Muncul saat PIN 1899 aktif) -->
-    <div id="ownerControlBar" class="hidden bg-amber-50 border-b border-amber-200">
+    <!-- BAR KONTROL KHUSUS PEMILIK (MUNCUL SAAT PIN 1899 AKTIF) -->
+    <div id="ownerControlBar" class="hidden bg-amber-100 border-b-2 border-[#1c473a]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-                <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold uppercase tracking-wide">Mode Pemilik Aktif</span>
-                <p class="text-xs sm:text-sm text-amber-950 font-medium">Semua perubahan otomatis tersimpan ke Firebase Firestore &amp; langsung tampil ke seluruh pengunjung.</p>
+                <span class="px-2.5 py-1 rounded-lg bg-[#d95d39] text-white text-xs font-extrabold uppercase tracking-wide border border-[#133329]">Mode Pemilik Aktif</span>
+                <span id="cloudSyncBadge" class="hidden text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-600 text-white">Firebase Live</span>
+                <p class="text-xs font-semibold text-[#172a23] hidden md:block">Perubahan langsung tersimpan ke Firebase Firestore.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="openLogoModal()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 text-slate-800 border border-amber-300 text-xs font-semibold transition">
+                <button type="button" onclick="openLogoModal()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 text-[#1c473a] border border-[#1c473a] text-xs font-bold transition">
                     Ganti Logo
                 </button>
-                <button type="button" onclick="openManageBikesModal()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 text-slate-800 border border-amber-300 text-xs font-semibold transition">
+                <button type="button" onclick="openManageBikesModal()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 text-[#1c473a] border border-[#1c473a] text-xs font-bold transition">
                     Kelola Unit (+ / -)
                 </button>
-                <button type="button" onclick="openOwnerSettingsModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                <button type="button" onclick="openManageDeliveryModal()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 text-[#1c473a] border border-[#1c473a] text-xs font-bold transition">
+                    Kelola Antar-Jemput
+                </button>
+                <button type="button" onclick="openOwnerSettingsModal()" class="px-3 py-1.5 rounded-xl bg-[#1c473a] hover:bg-[#133329] text-white text-xs font-bold transition">
                     Pengaturan WA &amp; Rekening
+                </button>
+                <button type="button" onclick="toggleOwnerMode()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+                    Keluar
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Konten Utama -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+    <!-- HERO BANNER RETRO STREET CULTURE -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+        <div class="retro-hero rounded-3xl p-6 sm:p-8 lg:p-9 relative overflow-hidden">
+            <!-- Dekorasi Lingkaran Halus -->
+            <div class="pointer-events-none absolute -right-12 -top-12 w-56 h-56 rounded-full border-[18px] border-white/5"></div>
+            <div class="pointer-events-none absolute -left-10 -bottom-16 w-48 h-48 rounded-full border-[16px] border-white/5"></div>
 
-            <!-- Kolom Kiri: Langkah Pemesanan -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center relative z-10">
+                <!-- Kiri: Teks & CTA -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#fbf8ef] text-[#1c473a] text-[11px] font-extrabold uppercase tracking-wider border border-[#133329]">
+                        <span class="text-[#d95d39]">●</span>
+                        <span>URBANCYCLING • STREET CULTURE &amp; CUSTOM RIDE</span>
+                    </div>
+
+                    <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-black text-[#fbf8ef] leading-[1.12] tracking-tight">
+                        Gowes <span class="text-[#e6a82e] underline decoration-[#d95d39] decoration-4 underline-offset-4">Kalcer</span> Tanpa Ribet,<br class="hidden sm:inline"> Rakit Setup Andalanmu!
+                    </h1>
+
+                    <p class="text-xs sm:text-sm text-[#e4ece8] leading-relaxed max-w-xl">
+                        Mulai dari <em class="italic font-semibold text-white">morning ride</em> nyari kopi sampai <em class="italic font-semibold text-white">night ride</em> keliling kota. Pilih unit kalcer favoritmu, racik stang, keranjang depan, hingga lampu biar makin skena. Slot jam langsung ke-<em>lock</em> otomatis pas kamu booking!
+                    </p>
+
+                    <div class="pt-1 flex flex-wrap items-center gap-3">
+                        <a href="https://maps.google.com/?q=-0.8852,119.8728" target="_blank" rel="noopener noreferrer" class="retro-btn-primary inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-xs font-extrabold">
+                            <i data-lucide="map-pin" class="w-4 h-4"></i>
+                            <span>Cek Lokasi Basecamp di Google Maps</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+
+                        <div id="heroDeliveryBadge" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#14372c] border border-[#326857] text-[#cfe3dc] text-xs font-bold">
+                            <i data-lucide="truck" class="w-4 h-4 text-[#e6a82e]"></i>
+                            <span>Tersedia Layanan Antar-Jemput</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kanan: Kartu Garasi & Titik Kumpul (Tampilan Google Maps) -->
+                <div class="lg:col-span-5">
+                    <div class="bg-[#fbf8ef] rounded-2xl p-3 border-2 border-[#133329] shadow-[4px_4px_0px_#133329]">
+                        <div class="flex items-center justify-between mb-2 px-0.5">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#1c473a]">GARASI &amp; TITIK KUMPUL</span>
+                            <a href="https://maps.google.com/?q=-0.8852,119.8728" target="_blank" rel="noopener noreferrer" class="text-[11px] font-extrabold text-[#d95d39] hover:underline">
+                                Buka Rute →
+                            </a>
+                        </div>
+
+                        <!-- Embed Google Maps Live + Overlay Info Basecamp -->
+                        <div class="relative rounded-xl overflow-hidden border border-slate-300 bg-[#e9eef2] h-44">
+                            <iframe
+                                title="Peta Basecamp UrbanCycling Palu"
+                                src="https://maps.google.com/maps?q=-0.8852,119.8728&z=15&output=embed"
+                                class="w-full h-full border-0"
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade">
+                            </iframe>
+
+                            <!-- Overlay Kartu Koordinat di Bawah Peta -->
+                            <a href="https://maps.google.com/?q=-0.8852,119.8728" target="_blank" rel="noopener noreferrer" class="absolute inset-x-2 bottom-2 bg-[#1c473a]/95 hover:bg-[#133329] text-white rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 border border-white/15 shadow-md transition">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="w-6 h-6 rounded-lg bg-[#d95d39] flex items-center justify-center shrink-0">
+                                        <i data-lucide="navigation" class="w-3 h-3 text-white"></i>
+                                    </span>
+                                    <div class="truncate">
+                                        <p class="text-[11px] font-extrabold truncate">Basecamp UrbanCycling (-0.8852, 119.8728)</p>
+                                        <p class="text-[9px] text-emerald-200 truncate">Klik untuk buka navigasi di Google Maps</p>
+                                    </div>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-md bg-[#e6a82e] text-[#133329] text-[10px] font-extrabold shrink-0">Maps ↗</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KONTEN UTAMA: 2 KOLOM (LANGKAH KIRI & RINGKASAN KANAN) -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-start">
+
+            <!-- KOLOM KIRI (8 KOLOM): LANGKAH 1 - 4 -->
             <div class="lg:col-span-8 space-y-6">
 
-                <!-- LANGKAH 1: PILIH UNIT SEPEDA -->
-                <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <!-- LANGKAH 1: PILIH UNIT SEPEDA KALCER -->
+                <section class="retro-card rounded-3xl p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
                         <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-xl bg-[#1e463a] text-white font-bold text-sm flex items-center justify-center">1</span>
+                            <span class="w-8 h-8 rounded-full bg-[#d95d39] text-white border-2 border-[#133329] font-extrabold text-sm flex items-center justify-center shrink-0">1</span>
                             <div>
-                                <h2 class="text-base sm:text-lg font-bold text-slate-900">Pilih Unit Sepeda</h2>
-                                <p class="text-xs text-slate-500">Tarif dasar dihitung per paket 3 jam pertama</p>
+                                <h2 class="font-display text-lg sm:text-xl font-extrabold text-[#1c473a]">Pilih Unit Sepeda Kalcer</h2>
+                                <p class="text-xs text-slate-600">Tersedia <strong id="availableBikesCountText" class="text-[#1c473a]">4</strong> unit siap gowes • Tarif per paket 3 jam</p>
                             </div>
                         </div>
-                        <button type="button" id="ownerAddBikeQuickBtn" onclick="openManageBikesModal()" class="hidden px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
+                        <button type="button" id="ownerAddBikeQuickBtn" onclick="openManageBikesModal()" class="hidden px-3 py-1.5 rounded-xl bg-[#d95d39] hover:bg-[#b94827] text-white text-xs font-extrabold border border-[#133329] transition">
                             + Tambah / Edit Unit
                         </button>
                     </div>
-                    <div id="bikeCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+
+                    <div id="bikeCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
                 </section>
 
-                <!-- LANGKAH 2: CUSTOM KALCER PART & AKSESORIS -->
-                <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <!-- LANGKAH 2: RAKIT SETUP & PART KALCER -->
+                <section class="retro-card rounded-3xl p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
                         <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-xl bg-[#1e463a] text-white font-bold text-sm flex items-center justify-center">2</span>
+                            <span class="w-8 h-8 rounded-full bg-[#d95d39] text-white border-2 border-[#133329] font-extrabold text-sm flex items-center justify-center shrink-0">2</span>
                             <div>
-                                <h2 class="text-base sm:text-lg font-bold text-slate-900">Kustomisasi Gaya &amp; Part Kalcer</h2>
-                                <p class="text-xs text-slate-500">Sesuaikan model stang, keranjang/rak, dan aksesoris berkendara</p>
+                                <h2 class="font-display text-lg sm:text-xl font-extrabold text-[#1c473a]">Rakit Stang, Keranjang &amp; Aksesoris</h2>
+                                <p class="text-xs text-slate-600">Custom tampilan sepedamu biar makin skena &amp; nyaman</p>
                             </div>
                         </div>
                         <div id="ownerPartControls" class="hidden flex items-center gap-2">
-                            <button type="button" onclick="togglePartEditMode()" id="togglePartEditBtn" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-semibold transition">
-                                Mode Edit Foto/Part
+                            <button type="button" onclick="togglePartEditMode()" id="togglePartEditBtn" class="px-3 py-1.5 rounded-xl bg-amber-200 hover:bg-amber-300 text-[#172a23] border border-[#1c473a] text-xs font-extrabold transition">
+                                Mode Edit Foto Part
                             </button>
-                            <button type="button" onclick="openManagePartsModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                            <button type="button" onclick="openManagePartsModal()" class="px-3 py-1.5 rounded-xl bg-[#1c473a] hover:bg-[#133329] text-white text-xs font-extrabold transition">
                                 + Kelola Daftar Part
                             </button>
                         </div>
                     </div>
 
-                    <!-- Sub-bagian Stang -->
-                    <div class="mb-6">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">A. Model Handlebar (Stang)</h3>
+                    <!-- A. Stang -->
+                    <div class="mb-5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1c473a] mb-2.5">A. Pilih Model Stang (Handlebar)</h3>
                         <div id="handlebarOptions" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
                     </div>
 
-                    <!-- Sub-bagian Keranjang / Rak -->
-                    <div class="mb-6">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">B. Keranjang &amp; Rak Barang (Bisa pilih lebih dari satu)</h3>
+                    <!-- B. Keranjang & Rak -->
+                    <div class="mb-5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1c473a] mb-2.5">B. Keranjang Depan &amp; Rak Barang</h3>
                         <div id="cargoOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                     </div>
 
-                    <!-- Sub-bagian Aksesoris -->
+                    <!-- C. Aksesoris -->
                     <div>
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">C. Aksesoris Tambahan</h3>
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1c473a] mb-2.5">C. Aksesoris Tambahan</h3>
                         <div id="accessoryOptions" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
                     </div>
                 </section>
 
-                <!-- LANGKAH 3: TANGGAL, DURASI & JAM MULAI -->
-                <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <!-- LANGKAH 3: TANGGAL, PAKET DURASI & SLOT JAM -->
+                <section class="retro-card rounded-3xl p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
                         <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-xl bg-[#1e463a] text-white font-bold text-sm flex items-center justify-center">3</span>
+                            <span class="w-8 h-8 rounded-full bg-[#d95d39] text-white border-2 border-[#133329] font-extrabold text-sm flex items-center justify-center shrink-0">3</span>
                             <div>
-                                <h2 class="text-base sm:text-lg font-bold text-slate-900">Pilih Tanggal, Paket Durasi &amp; Jam Sewa</h2>
-                                <p class="text-xs text-slate-500">Tersedia jeda 1 jam pembersihan &amp; pengecekan otomatis antar penyewa</p>
+                                <h2 class="font-display text-lg sm:text-xl font-extrabold text-[#1c473a]">Pilih Tanggal, Paket Durasi &amp; Jam Mulai</h2>
+                                <p class="text-xs text-slate-600">Tersedia jeda otomatis 1 jam pembersihan &amp; pengecekan antar penyewa</p>
                             </div>
                         </div>
-                        <button type="button" id="ownerToggleClosedDateBtn" onclick="toggleSelectedDateClosed()" class="hidden px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
+                        <button type="button" id="ownerToggleClosedDateBtn" onclick="toggleSelectedDateClosed()" class="hidden px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition">
                             Tutup / Buka Tanggal Ini
                         </button>
                     </div>
 
-                    <!-- Tanggal & Paket Durasi -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                         <div>
-                            <label for="bookingDate" class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Penyewaan</label>
-                            <input type="date" id="bookingDate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                            <label for="bookingDate" class="block text-xs font-extrabold text-[#1c473a] mb-1.5">Tanggal Gowes</label>
+                            <input type="date" id="bookingDate" class="w-full px-3.5 py-2.5 rounded-xl bg-[#fbf8ef] border-2 border-[#1c473a] text-sm font-bold text-[#172a23] focus:outline-none focus:ring-2 focus:ring-[#d95d39]">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Paket Durasi Sewa</label>
+                            <label class="block text-xs font-extrabold text-[#1c473a] mb-1.5">Paket Durasi Sewa</label>
                             <div id="durationButtons" class="grid grid-cols-4 gap-2">
-                                <button type="button" onclick="selectDuration(3)" data-dur="3" class="dur-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition bg-[#1e463a] text-white border-[#1e463a]">3 Jam</button>
-                                <button type="button" onclick="selectDuration(6)" data-dur="6" class="dur-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">6 Jam</button>
-                                <button type="button" onclick="selectDuration(9)" data-dur="9" class="dur-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">9 Jam</button>
-                                <button type="button" onclick="selectDuration(12)" data-dur="12" class="dur-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">12 Jam</button>
+                                <button type="button" onclick="selectDuration(3)" data-dur="3" class="dur-btn py-2.5 px-2 rounded-xl border-2 text-xs font-extrabold transition bg-[#1c473a] text-white border-[#1c473a]">3 Jam</button>
+                                <button type="button" onclick="selectDuration(6)" data-dur="6" class="dur-btn py-2.5 px-2 rounded-xl border-2 text-xs font-extrabold transition bg-[#fbf8ef] text-[#1c473a] border-[#1c473a] hover:bg-[#efe6ce]">6 Jam</button>
+                                <button type="button" onclick="selectDuration(9)" data-dur="9" class="dur-btn py-2.5 px-2 rounded-xl border-2 text-xs font-extrabold transition bg-[#fbf8ef] text-[#1c473a] border-[#1c473a] hover:bg-[#efe6ce]">9 Jam</button>
+                                <button type="button" onclick="selectDuration(12)" data-dur="12" class="dur-btn py-2.5 px-2 rounded-xl border-2 text-xs font-extrabold transition bg-[#fbf8ef] text-[#1c473a] border-[#1c473a] hover:bg-[#efe6ce]">12 Jam</button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Info Aturan Paket di atas 3 Jam -->
-                    <div class="mb-4 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 flex items-start gap-2.5">
-                        <i data-lucide="info" class="w-4 h-4 text-emerald-700 shrink-0 mt-0.5"></i>
-                        <div>
-                            <span class="font-bold">Info Jadwal:</span> Penyewaan hanya dapat <strong>dimulai</strong> pada jam buka operasional. Khusus paket <strong>di atas 3 jam</strong> (6, 9, 12 jam), waktu bersepeda dapat berjalan melewati jam istirahat/tutup operasional hingga pengembalian akhir sewa.
+                    <!-- Info Aturan Paket > 3 Jam -->
+                    <div class="mb-4 p-3 rounded-2xl bg-[#fbf8ef] border border-[#1c473a]/40 text-xs text-[#172a23] flex items-start gap-2.5">
+                        <i data-lucide="clock" class="w-4 h-4 text-[#d95d39] shrink-0 mt-0.5"></i>
+                        <div class="space-y-1">
+                            <p><span class="font-extrabold">Aturan Jam Sewa:</span> Penyewaan hanya bisa <strong>dimulai</strong> pada jam buka operasional. Untuk paket <strong>di atas 3 jam</strong> (6, 9, 12 jam), sewa otomatis berjalan melewati jam istirahat/tutup operasional hingga pengembalian akhir sewa.</p>
+                            <p class="text-[#b94827]"><span class="font-extrabold">Aturan Keterlambatan:</span> Wajib <strong>menginfokan admin jika terlambat mengembalikan unit</strong>; apabila tidak ada konfirmasi/info, akan dikenakan <strong>denda keterlambatan per jam</strong>.</p>
                         </div>
                     </div>
 
-                    <!-- Banner Tanggal Libur -->
-                    <div id="closedDateNotice" class="hidden mb-4 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-semibold">
-                        Maaf, operasional UrbanCycling tutup/libur pada tanggal yang dipilih. Silakan pilih tanggal lainnya.
+                    <!-- Notice Tanggal Tutup -->
+                    <div id="closedDateNotice" class="hidden mb-4 p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-500 text-rose-900 text-xs font-bold">
+                        Operasional UrbanCycling tutup/libur pada tanggal ini. Silakan pilih tanggal lain.
                     </div>
 
-                    <!-- Grid Jam -->
+                    <!-- Grid Slot Jam -->
                     <div>
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                            <span class="text-xs font-bold text-slate-700">Pilih Jam Mulai Sewa:</span>
-                            <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
-                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-white border border-slate-300"></span> Tersedia</span>
-                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#1e463a]"></span> Terpilih</span>
-                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-200"></span> Jeda Cek</span>
+                            <span class="text-xs font-extrabold text-[#1c473a]">Pilih Jam Mulai Sewa:</span>
+                            <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-600">
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#fbf8ef] border border-[#1c473a]"></span> Buka</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#d95d39]"></span> Dipilih</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-200 border border-amber-500"></span> Jeda Cek</span>
                                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-200"></span> Penuh / Tutup</span>
                             </div>
                         </div>
-                        <p id="ownerHourHint" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-3">
-                            <strong>Mode Pemilik:</strong> Klik jam mana saja untuk membuka/menutup jam operasional, atau membuka kunci slot yang sudah terpesan.
+                        <p id="ownerHourHint" class="hidden text-[11px] text-[#172a23] bg-amber-100 border border-amber-400 rounded-xl px-3 py-2 mb-3">
+                            <strong>Mode Pemilik:</strong> Klik slot jam untuk membuka/menutup jam operasional atau membuka kunci jam yang sudah terpesan.
                         </p>
                         <div id="hoursGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2.5"></div>
                     </div>
                 </section>
 
-                <!-- LANGKAH 4: PENGAMBILAN & DATA PENYEWA -->
-                <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                <!-- LANGKAH 4: METODE PENGAMBILAN -->
+                <section class="retro-card rounded-3xl p-5 sm:p-6">
                     <div class="flex items-center gap-3 mb-4">
-                        <span class="w-8 h-8 rounded-xl bg-[#1e463a] text-white font-bold text-sm flex items-center justify-center">4</span>
+                        <span class="w-8 h-8 rounded-full bg-[#d95d39] text-white border-2 border-[#133329] font-extrabold text-sm flex items-center justify-center shrink-0">4</span>
                         <div>
-                            <h2 class="text-base sm:text-lg font-bold text-slate-900">Metode Pengambilan &amp; Data Penyewa</h2>
-                            <p class="text-xs text-slate-500">Pilih ambil di Basecamp atau layanan antar-jemput area Kota Palu</p>
+                            <h2 class="font-display text-lg sm:text-xl font-extrabold text-[#1c473a]">Metode Pengambilan Unit</h2>
+                            <p class="text-xs text-slate-600">Ambil langsung di Basecamp atau diantar ke titik lokasi di Kota Palu</p>
                         </div>
                     </div>
 
-                    <!-- Aturan Maksimal 1 Unit untuk Antar-Jemput -->
-                    <div class="mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5">
-                        <i data-lucide="alert-circle" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
-                        <div>
-                            <span class="font-bold">Ketentuan Layanan Antar-Jemput:</span> Layanan antar-jemput berlaku <strong>maksimal hanya untuk penyewaan 1 unit sepeda</strong> per jadwal pemesanan.
+                    <div class="mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-400 text-xs text-amber-950 flex items-start gap-2.5">
+                        <i data-lucide="info" class="w-4 h-4 text-[#d95d39] shrink-0 mt-0.5"></i>
+                        <div id="deliveryPolicyNoticeText">
+                            <span class="font-extrabold">Ketentuan Antar-Jemput:</span> Layanan antar-jemput berlaku <strong>maksimal hanya penyewaan 1 unit sepeda</strong> per jadwal pemesanan.
                         </div>
                     </div>
 
-                    <div id="deliveryOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+                    <div id="deliveryOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
 
-                    <!-- Input Alamat Antar-Jemput -->
-                    <div id="deliveryAddressBox" class="hidden mb-4">
-                        <label for="deliveryAddress" class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Lengkap / Titik Patokan Antar-Jemput (Kota Palu)</label>
-                        <textarea id="deliveryAddress" rows="2" oninput="state.deliveryAddress = this.value" placeholder="Contoh: Jl. Moh. Hatta No. 12, depan Cafe..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"></textarea>
-                    </div>
-
-                    <!-- Kartu Lokasi Basecamp (Bebas Iframe Sandbox) -->
-                    <div class="mb-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-900 flex items-center justify-center shrink-0">
-                                <i data-lucide="map-pin" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <p class="text-xs font-bold text-slate-900">Basecamp UrbanCycling Palu</p>
-                                <p class="text-xs text-slate-600">Area Taman GOR / Jl. Ahmad Yani, Kota Palu, Sulawesi Tengah</p>
-                            </div>
-                        </div>
-                        <a href="https://maps.google.com/?q=Taman+GOR+Palu" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-800 transition">
-                            <span>Buka Google Maps</span>
-                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                        </a>
-                    </div>
-
-                    <!-- Data Penyewa -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="customerName" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap Penyewa</label>
-                            <input type="text" id="customerName" placeholder="Masukkan nama lengkap" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700">
-                        </div>
-                        <div>
-                            <label for="customerWhatsapp" class="block text-xs font-bold text-slate-700 mb-1.5">Nomor WhatsApp Aktif</label>
-                            <input type="tel" id="customerWhatsapp" placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700">
-                        </div>
+                    <div id="deliveryAddressBox" class="hidden mt-4">
+                        <label for="deliveryAddress" class="block text-xs font-extrabold text-[#1c473a] mb-1.5">Alamat Lengkap / Patokan Antar-Jemput (Area Kota Palu)</label>
+                        <textarea id="deliveryAddress" rows="2" oninput="state.deliveryAddress = this.value" placeholder="Contoh: Jl. Moh. Hatta No. 12, depan Cafe..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#fbf8ef] border-2 border-[#1c473a] text-sm focus:outline-none focus:ring-2 focus:ring-[#d95d39]"></textarea>
                     </div>
                 </section>
+
             </div>
 
-            <!-- Kolom Kanan: Ringkasan Pesanan & Pembayaran -->
-            <aside class="lg:col-span-4 space-y-5">
-                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
-                    <h2 class="text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
-                        <i data-lucide="shopping-bag" class="w-5 h-5 text-[#1e463a]"></i>
-                        <span>Ringkasan Penyewaan</span>
-                    </h2>
-
-                    <div id="summaryContent" class="space-y-3 text-xs text-slate-600 border-b border-slate-100 pb-4"></div>
-
-                    <div class="pt-4 flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Estimasi</span>
-                        <span id="summaryTotalPrice" class="text-xl font-extrabold text-[#1e463a]">Rp 0</span>
+            <!-- KOLOM KANAN (4 KOLOM): RINGKASAN SETUP & SEWA (SESUAI GAMBAR REFERENSI) -->
+            <aside class="lg:col-span-4">
+                <div class="retro-card rounded-3xl p-5 sm:p-6">
+                    <!-- Header Ringkasan -->
+                    <div class="flex items-start justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="font-display text-xl font-extrabold text-[#1c473a]">Ringkasan Setup &amp; Sewa</h2>
+                            <p class="text-xs text-slate-500">Cek rincian unit, jadwal &amp; biaya</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-[#fbf8ef] border border-[#1c473a]/40 flex items-center justify-center text-[#d95d39] shrink-0">
+                            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        </div>
                     </div>
 
-                    <button type="button" onclick="handleProceedBooking()" class="mt-5 w-full py-3.5 px-4 rounded-2xl bg-[#1e463a] hover:bg-emerald-900 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
-                        <span>Lanjut ke Pembayaran</span>
+                    <!-- Kartu Mini Unit Terpilih -->
+                    <div id="summarySelectedBikeCard" class="p-3 rounded-2xl bg-[#fbf8ef] border border-[#1c473a]/30 flex items-center gap-3 mb-4"></div>
+
+                    <!-- Rincian Baris -->
+                    <div id="summaryContent" class="space-y-2.5 text-xs border-b border-slate-200 pb-4"></div>
+
+                    <!-- Kotak Total Pembayaran Hijau Tua -->
+                    <div class="mt-4 p-4 rounded-2xl bg-[#1c473a] text-white border-2 border-[#133329] flex items-center justify-between gap-2">
+                        <div>
+                            <span class="block text-xs font-extrabold text-[#fbf8ef]">Total Pembayaran</span>
+                            <span class="block text-[10px] text-[#e6a82e] font-semibold">Termasuk part • Infokan jika telat kembali, tanpa info kena denda/jam</span>
+                        </div>
+                        <span id="summaryTotalPrice" class="font-display text-2xl font-black text-white shrink-0">Rp 0</span>
+                    </div>
+
+                    <!-- Form Data Penyewa Langsung di Kartu Ringkasan -->
+                    <div class="mt-4 space-y-3">
+                        <div>
+                            <label for="customerName" class="block text-xs font-extrabold text-[#1c473a] mb-1">Nama Penyewa <span class="text-[#d95d39]">*</span></label>
+                            <input type="text" id="customerName" placeholder="Masukkan nama lengkap Anda" class="w-full px-3.5 py-2.5 rounded-xl bg-[#fbf8ef] border border-[#1c473a]/50 text-xs font-semibold text-[#172a23] focus:outline-none focus:border-[#1c473a] focus:ring-2 focus:ring-[#d95d39]">
+                        </div>
+                        <div>
+                            <label for="customerWhatsapp" class="block text-xs font-extrabold text-[#1c473a] mb-1">Nomor WhatsApp <span class="text-[#d95d39]">*</span></label>
+                            <input type="tel" id="customerWhatsapp" placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 rounded-xl bg-[#fbf8ef] border border-[#1c473a]/50 text-xs font-semibold text-[#172a23] focus:outline-none focus:border-[#1c473a] focus:ring-2 focus:ring-[#d95d39]">
+                        </div>
+                    </div>
+
+                    <!-- Tombol Checkout -->
+                    <button type="button" onclick="handleProceedBooking()" class="retro-btn-primary mt-5 w-full py-3.5 px-4 rounded-2xl text-white font-extrabold text-sm flex items-center justify-center gap-2">
+                        <span>Booking &amp; Kunci Jadwal Sekarang</span>
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </button>
 
-                    <p class="mt-3 text-[11px] text-center text-slate-400">
-                        Wajib membawa e-KTP / kartu identitas asli saat pengambilan unit sepeda.
+                    <p class="mt-3 text-[11px] text-center text-slate-500">
+                        Jaminan e-KTP / SIM asli saat serah terima unit sepeda.
                     </p>
                 </div>
             </aside>
@@ -310,131 +432,135 @@
         </div>
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-            <p>&copy; 2026 UrbanCycling Palu — Penyewaan Sepeda Kalcer &amp; Custom Ride.</p>
-            <button type="button" onclick="toggleOwnerMode()" class="text-slate-600 hover:text-slate-900 font-semibold underline">
+    <!-- FOOTER -->
+    <footer class="bg-[#fbf8ef] border-t-2 border-[#1c473a] mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-[#1c473a]">
+            <p class="font-semibold">&copy; 2026 UrbanCycling Palu — Ride The Culture.</p>
+            <button type="button" onclick="toggleOwnerMode()" class="font-extrabold underline hover:text-[#d95d39]">
                 Akses Pemilik
             </button>
         </div>
     </footer>
 
-    <!-- Toast Notifikasi -->
-    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl border border-slate-700"></div>
+    <!-- TOAST NOTIFIKASI -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-[#1c473a] text-[#fbf8ef] text-xs font-bold px-4 py-3 rounded-2xl border-2 border-[#133329] shadow-[4px_4px_0px_#d95d39]"></div>
 
     <!-- MODAL PIN PEMILIK -->
     <div id="ownerPinModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
-            <h3 class="text-base font-extrabold text-slate-900 mb-1">Verifikasi Pemilik</h3>
-            <p class="text-xs text-slate-500 mb-4">Masukkan PIN 4 digit untuk mengelola katalog, jadwal, dan pesanan.</p>
-            <input type="password" id="ownerPinInput" maxlength="6" placeholder="Masukkan PIN" onkeydown="if(event.key==='Enter') submitOwnerPin()" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-lg font-bold tracking-widest mb-4 focus:outline-none focus:ring-2 focus:ring-emerald-700">
+        <div class="retro-card rounded-3xl max-w-sm w-full p-6">
+            <h3 class="font-display text-lg font-extrabold text-[#1c473a] mb-1">Verifikasi Pemilik</h3>
+            <p class="text-xs text-slate-600 mb-4">Masukkan PIN 4 digit untuk mengelola unit sepeda, foto, jadwal, dan pesanan.</p>
+            <input type="password" id="ownerPinInput" maxlength="6" placeholder="••••" onkeydown="if(event.key==='Enter') submitOwnerPin()" class="w-full px-4 py-3 rounded-xl bg-[#fbf8ef] border-2 border-[#1c473a] text-center text-lg font-extrabold tracking-widest mb-4 focus:outline-none">
             <div class="flex gap-2">
-                <button type="button" onclick="closeModal('ownerPinModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
-                <button type="button" onclick="submitOwnerPin()" class="flex-1 py-2.5 rounded-xl bg-[#1e463a] hover:bg-emerald-900 text-white text-xs font-bold">Masuk</button>
+                <button type="button" onclick="closeModal('ownerPinModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">Batal</button>
+                <button type="button" onclick="submitOwnerPin()" class="flex-1 py-2.5 rounded-xl bg-[#1c473a] hover:bg-[#133329] text-white text-xs font-extrabold">Masuk</button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL PEMBAYARAN & UPLOAD BUKTI TRANSFER -->
+    <!-- MODAL PEMBAYARAN & UNGGAH BUKTI TRANSFER -->
     <div id="paymentModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-                <h3 class="text-base font-extrabold text-slate-900">Pembayaran &amp; Konfirmasi Jadwal</h3>
-                <button type="button" onclick="closeModal('paymentModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+        <div class="retro-card rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-[#fbf8ef]">
+                <h3 class="font-display text-base font-extrabold text-[#1c473a]">Pembayaran &amp; Kunci Jadwal</h3>
+                <button type="button" onclick="closeModal('paymentModal')" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 font-bold">✕</button>
             </div>
             <div class="p-6 overflow-y-auto space-y-4 text-xs">
-                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
-                    <span class="font-bold text-emerald-950">Total Tagihan Sewa:</span>
-                    <span id="paymentModalTotal" class="text-lg font-extrabold text-[#1e463a]">Rp 0</span>
+                <div class="p-4 rounded-2xl bg-[#1c473a] text-white flex items-center justify-between">
+                    <span class="font-bold">Total Pembayaran Sewa:</span>
+                    <span id="paymentModalTotal" class="font-display text-xl font-black text-[#e6a82e]">Rp 0</span>
                 </div>
 
                 <div>
-                    <p class="font-bold text-slate-800 mb-2">Transfer ke Salah Satu Rekening Berikut:</p>
+                    <p class="font-extrabold text-[#1c473a] mb-2">Transfer ke Rekening Resmi UrbanCycling:</p>
                     <div id="bankAccountsList" class="space-y-2"></div>
                 </div>
 
                 <div>
-                    <label class="block font-bold text-slate-800 mb-1.5">Unggah Bukti Transfer (Foto / Screenshot)</label>
-                    <input type="file" id="paymentProofInput" accept="image/*" onchange="handleProofFileSelect(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:font-bold file:bg-slate-900 file:text-white hover:file:bg-slate-800">
-                    <img id="paymentProofPreview" alt="Pratinjau Bukti Transfer" class="hidden mt-3 max-h-40 rounded-xl border border-slate-200 object-contain">
+                    <label class="block font-extrabold text-[#1c473a] mb-1.5">Unggah Bukti Transfer (Foto / Screenshot)</label>
+                    <input type="file" id="paymentProofInput" accept="image/*" onchange="handleProofFileSelect(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:font-extrabold file:bg-[#1c473a] file:text-white hover:file:bg-[#133329]">
+                    <img id="paymentProofPreview" alt="Pratinjau Bukti Transfer" class="hidden mt-3 max-h-40 rounded-xl border-2 border-[#1c473a] object-contain">
                 </div>
             </div>
-            <div class="px-6 py-4 border-t border-slate-100 flex gap-2 shrink-0 bg-slate-50">
-                <button type="button" onclick="closeModal('paymentModal')" class="flex-1 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold">Batal</button>
-                <button type="button" onclick="confirmBookingSubmission()" class="flex-1 py-2.5 rounded-xl bg-[#1e463a] hover:bg-emerald-900 text-white text-xs font-bold">Kirim Bukti &amp; Kunci Jadwal</button>
+            <div class="px-6 py-4 border-t border-slate-200 flex gap-2 shrink-0 bg-[#fbf8ef]">
+                <button type="button" onclick="closeModal('paymentModal')" class="flex-1 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-extrabold">Batal</button>
+                <button type="button" onclick="confirmBookingSubmission()" class="flex-1 py-2.5 rounded-xl bg-[#d95d39] hover:bg-[#b94827] text-white text-xs font-extrabold border border-[#133329]">Kirim Bukti &amp; Kunci Jadwal</button>
             </div>
         </div>
     </div>
 
     <!-- MODAL DAFTAR PESANAN -->
     <div id="ordersModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-                <h3 class="text-base font-extrabold text-slate-900">Riwayat &amp; Verifikasi Pesanan</h3>
-                <button type="button" onclick="closeModal('ordersModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+        <div class="retro-card rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-[#fbf8ef]">
+                <h3 class="font-display text-base font-extrabold text-[#1c473a]">Daftar &amp; Verifikasi Pesanan</h3>
+                <button type="button" onclick="closeModal('ordersModal')" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 font-bold">✕</button>
             </div>
             <div id="ordersListContainer" class="p-6 overflow-y-auto space-y-3 text-xs"></div>
         </div>
     </div>
 
-    <!-- MODAL GANTI FOTO PART / UNIT -->
+    <!-- MODAL GANTI FOTO UNIT / PART -->
     <div id="editPartImageModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-                <h3 id="editPartImageTitle" class="text-sm font-extrabold text-slate-900">Ganti Foto Kustomisasi</h3>
-                <button type="button" onclick="closeModal('editPartImageModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+        <div class="retro-card rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-[#fbf8ef]">
+                <h3 id="editPartImageTitle" class="text-sm font-extrabold text-[#1c473a]">Ganti Foto</h3>
+                <button type="button" onclick="closeModal('editPartImageModal')" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 font-bold">✕</button>
             </div>
             <div class="p-6 overflow-y-auto space-y-4 text-xs">
-                <img id="editPartImagePreview" alt="Pratinjau Foto" class="w-full h-44 object-cover rounded-2xl border border-slate-200 bg-slate-100">
+                <img id="editPartImagePreview" alt="Pratinjau Foto" class="w-full h-44 object-cover rounded-2xl border-2 border-[#1c473a] bg-slate-100">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1.5">Pilih Foto Baru dari Perangkat</label>
-                    <input type="file" id="partImageFileInput" accept="image/*" onchange="previewNewPartImage(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-slate-900 file:text-white">
+                    <label class="block font-extrabold text-[#1c473a] mb-1.5">Pilih Foto Baru dari Galeri / Perangkat</label>
+                    <input type="file" id="partImageFileInput" accept="image/*" onchange="previewNewPartImage(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:font-extrabold file:bg-[#1c473a] file:text-white">
                 </div>
             </div>
-            <div class="px-6 py-4 border-t border-slate-100 flex gap-2 shrink-0 bg-slate-50">
-                <button type="button" onclick="resetPartImageToDefault()" class="py-2.5 px-3 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold">Reset Default</button>
-                <button type="button" onclick="savePartImageChange()" class="flex-1 py-2.5 px-4 rounded-xl bg-[#1e463a] hover:bg-emerald-900 text-white text-xs font-bold shadow-sm">Simpan Foto Baru</button>
+            <div class="px-6 py-4 border-t border-slate-200 flex gap-2 shrink-0 bg-[#fbf8ef]">
+                <button type="button" onclick="resetPartImageToDefault()" class="py-2.5 px-3 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-extrabold">Reset Default</button>
+                <button type="button" onclick="savePartImageChange()" class="flex-1 py-2.5 px-4 rounded-xl bg-[#1c473a] hover:bg-[#133329] text-white text-xs font-extrabold">Simpan Foto Baru</button>
             </div>
         </div>
     </div>
 
     <!-- MODAL GANTI LOGO -->
     <div id="logoModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-xs">
-            <h3 class="text-base font-extrabold text-slate-900">Ganti Logo Brand</h3>
-            <input type="file" id="logoFileInput" accept="image/*" onchange="handleLogoUpload(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-slate-900 file:text-white">
+        <div class="retro-card rounded-3xl max-w-sm w-full p-6 space-y-4 text-xs">
+            <h3 class="font-display text-base font-extrabold text-[#1c473a]">Ganti Logo Brand</h3>
+            <input type="file" id="logoFileInput" accept="image/*" onchange="handleLogoUpload(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:font-extrabold file:bg-[#1c473a] file:text-white">
             <div class="flex gap-2 pt-2">
-                <button type="button" onclick="resetBrandLogo()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold">Reset Bawaan</button>
-                <button type="button" onclick="closeModal('logoModal')" class="flex-1 py-2.5 rounded-xl bg-[#1e463a] text-white font-bold">Selesai</button>
+                <button type="button" onclick="resetBrandLogo()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold">Reset Bawaan</button>
+                <button type="button" onclick="closeModal('logoModal')" class="flex-1 py-2.5 rounded-xl bg-[#1c473a] text-white font-extrabold">Selesai</button>
             </div>
         </div>
     </div>
 
     <!-- MODAL KELOLA UNIT SEPEDA -->
     <div id="manageBikesModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-                <h3 class="text-base font-extrabold text-slate-900">Kelola Unit Sepeda</h3>
-                <button type="button" onclick="closeModal('manageBikesModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+        <div class="retro-card rounded-3xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-[#fbf8ef]">
+                <h3 class="font-display text-base font-extrabold text-[#1c473a]">Kelola Unit Sepeda</h3>
+                <button type="button" onclick="closeModal('manageBikesModal')" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 font-bold">✕</button>
             </div>
             <div class="p-6 overflow-y-auto space-y-5 text-xs">
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                    <p class="font-bold text-slate-900">Tambah Unit Sepeda Baru</p>
-                    <input type="text" id="newBikeName" placeholder="Nama Sepeda (misal: Fixie Classic 700c)" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                <div class="p-4 rounded-2xl bg-[#fbf8ef] border border-[#1c473a]/40 space-y-3">
+                    <p class="font-extrabold text-[#1c473a]">Tambah Unit Sepeda Baru</p>
+                    <input type="text" id="newBikeName" placeholder="Nama Sepeda (misal: Skena Aero Roadbike)" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300">
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="text" id="newBikeCategory" placeholder="Kategori (misal: Urban / Road)" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                        <input type="number" id="newBikePrice" placeholder="Tarif 3 Jam (misal: 40000)" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                        <input type="text" id="newBikeCategory" placeholder="Kategori (misal: SPEED & MORNING RIDE)" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300">
+                        <input type="number" id="newBikePrice" placeholder="Tarif 3 Jam (misal: 65000)" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300">
                     </div>
-                    <input type="text" id="newBikeDesc" placeholder="Deskripsi singkat sepeda" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="number" id="newBikeDiscount6" placeholder="Potongan 6 Jam (misal: 15000)" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300">
+                        <input type="number" id="newBikeLateFee" placeholder="Denda Telat/Jam (misal: 25000)" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300">
+                    </div>
+                    <input type="text" id="newBikeDesc" placeholder="Deskripsi singkat sepeda" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Foto Unit (Opsional)</label>
+                        <label class="block font-bold text-[#1c473a] mb-1">Foto Unit (Opsional)</label>
                         <input type="file" id="newBikeImageInput" accept="image/*" class="w-full text-xs">
                     </div>
-                    <button type="button" onclick="addNewBikeUnit()" class="w-full py-2.5 rounded-xl bg-[#1e463a] hover:bg-emerald-900 text-white font-bold">+ Tambahkan Unit</button>
+                    <button type="button" onclick="addNewBikeUnit()" class="w-full py-2.5 rounded-xl bg-[#1c473a] hover:bg-[#133329] text-white font-extrabold">+ Tambahkan Unit</button>
                 </div>
                 <div>
-                    <p class="font-bold text-slate-900 mb-2">Daftar Unit Saat Ini</p>
+                    <p class="font-extrabold text-[#1c473a] mb-2">Daftar Unit Saat Ini</p>
                     <div id="ownerBikesManageList" class="space-y-2"></div>
                 </div>
             </div>
@@ -443,54 +569,88 @@
 
     <!-- MODAL KELOLA DAFTAR PART -->
     <div id="managePartsModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-                <h3 class="text-base font-extrabold text-slate-900">Kelola Daftar Part &amp; Aksesoris</h3>
-                <button type="button" onclick="closeModal('managePartsModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+        <div class="retro-card rounded-3xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-[#fbf8ef]">
+                <h3 class="font-display text-base font-extrabold text-[#1c473a]">Kelola Daftar Part &amp; Aksesoris</h3>
+                <button type="button" onclick="closeModal('managePartsModal')" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 font-bold">✕</button>
             </div>
             <div class="p-6 overflow-y-auto space-y-4 text-xs">
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                    <p class="font-bold text-slate-900">Tambah Item Baru</p>
-                    <select id="newPartType" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                <div class="p-4 rounded-2xl bg-[#fbf8ef] border border-[#1c473a]/40 space-y-2.5">
+                    <p class="font-extrabold text-[#1c473a]">Tambah Item Baru</p>
+                    <select id="newPartType" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300">
                         <option value="handlebar">Model Stang (Handlebar)</option>
                         <option value="cargo">Keranjang / Rak Barang</option>
                         <option value="accessory">Aksesoris Tambahan</option>
                     </select>
-                    <input type="text" id="newPartName" placeholder="Nama Part / Aksesoris" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                    <input type="number" id="newPartPrice" placeholder="Harga Sewa Tambahan (0 jika gratis)" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                    <input type="text" id="newPartDesc" placeholder="Deskripsi singkat" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                    <button type="button" onclick="addNewPartItem()" class="w-full py-2.5 rounded-xl bg-[#1e463a] text-white font-bold">+ Tambah ke Katalog</button>
+                    <input type="text" id="newPartName" placeholder="Nama Part / Aksesoris" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300">
+                    <input type="number" id="newPartPrice" placeholder="Harga Sewa Tambahan (0 jika gratis)" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300">
+                    <input type="text" id="newPartDesc" placeholder="Deskripsi singkat" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300">
+                    <button type="button" onclick="addNewPartItem()" class="w-full py-2.5 rounded-xl bg-[#1c473a] text-white font-extrabold">+ Tambah ke Katalog</button>
                 </div>
                 <div id="ownerPartsManageList" class="space-y-2"></div>
             </div>
         </div>
     </div>
 
-    <!-- MODAL PENGATURAN WA & REKENING PEMILIK -->
+    <!-- MODAL PENGATURAN WA & REKENING -->
     <div id="ownerSettingsModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-                <h3 class="text-base font-extrabold text-slate-900">Pengaturan WhatsApp &amp; Rekening</h3>
-                <button type="button" onclick="closeModal('ownerSettingsModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+        <div class="retro-card rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-[#fbf8ef]">
+                <h3 class="font-display text-base font-extrabold text-[#1c473a]">Pengaturan WhatsApp &amp; Rekening</h3>
+                <button type="button" onclick="closeModal('ownerSettingsModal')" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 font-bold">✕</button>
             </div>
             <div class="p-6 overflow-y-auto space-y-4 text-xs">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">Nomor WhatsApp Admin (Format 628...)</label>
+                    <label class="block font-extrabold text-[#1c473a] mb-1">Nomor WhatsApp Admin (Format 628...)</label>
                     <input type="text" id="ownerWhatsappInput" class="w-full px-3 py-2 rounded-xl border border-slate-300">
                 </div>
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                    <p class="font-bold text-slate-800">Tambah Rekening Bank</p>
+                <div class="p-3.5 rounded-2xl bg-[#fbf8ef] border border-slate-200 space-y-2">
+                    <p class="font-extrabold text-[#1c473a]">Tambah Rekening Bank</p>
                     <div class="grid grid-cols-3 gap-2">
-                        <input type="text" id="newBankName" placeholder="Bank (BCA)" class="px-2.5 py-2 rounded-xl border border-slate-300">
-                        <input type="text" id="newBankNumber" placeholder="No. Rekening" class="px-2.5 py-2 rounded-xl border border-slate-300">
-                        <input type="text" id="newBankHolder" placeholder="Atas Nama" class="px-2.5 py-2 rounded-xl border border-slate-300">
+                        <input type="text" id="newBankName" placeholder="Bank (BCA)" class="px-2.5 py-2 rounded-xl bg-white border border-slate-300">
+                        <input type="text" id="newBankNumber" placeholder="No. Rekening" class="px-2.5 py-2 rounded-xl bg-white border border-slate-300">
+                        <input type="text" id="newBankHolder" placeholder="Atas Nama" class="px-2.5 py-2 rounded-xl bg-white border border-slate-300">
                     </div>
-                    <button type="button" onclick="addBankAccount()" class="w-full py-2 rounded-xl bg-slate-900 text-white font-bold">+ Tambah Rekening</button>
+                    <button type="button" onclick="addBankAccount()" class="w-full py-2 rounded-xl bg-[#1c473a] text-white font-extrabold">+ Tambah Rekening</button>
                 </div>
                 <div id="ownerBankManageList" class="space-y-2"></div>
             </div>
-            <div class="px-6 py-4 border-t border-slate-100 flex justify-end shrink-0 bg-slate-50">
-                <button type="button" onclick="saveOwnerSettings()" class="px-5 py-2.5 rounded-xl bg-[#1e463a] text-white text-xs font-bold">Simpan Pengaturan</button>
+            <div class="px-6 py-4 border-t border-slate-200 flex justify-end shrink-0 bg-[#fbf8ef]">
+                <button type="button" onclick="saveOwnerSettings()" class="px-5 py-2.5 rounded-xl bg-[#d95d39] text-white text-xs font-extrabold border border-[#133329]">Simpan Pengaturan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KELOLA LAYANAN ANTAR-JEMPUT -->
+    <div id="manageDeliveryModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="retro-card rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-[#fbf8ef]">
+                <h3 class="font-display text-base font-extrabold text-[#1c473a]">Kelola Layanan Antar-Jemput</h3>
+                <button type="button" onclick="closeModal('manageDeliveryModal')" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4 text-xs">
+                <label class="flex items-center justify-between p-3.5 rounded-2xl bg-[#fbf8ef] border border-[#1c473a]/40 cursor-pointer">
+                    <div>
+                        <span class="font-extrabold text-[#1c473a] block">Status Layanan Antar-Jemput</span>
+                        <span class="text-[11px] text-slate-600">Aktifkan atau nonaktifkan opsi antar-jemput bagi penyewa</span>
+                    </div>
+                    <input type="checkbox" id="deliveryEnabledCheckbox" class="w-5 h-5 accent-[#1c473a]">
+                </label>
+
+                <div>
+                    <label for="deliveryFeeInput" class="block font-extrabold text-[#1c473a] mb-1">Biaya Layanan Antar-Jemput (Rp)</label>
+                    <input type="number" id="deliveryFeeInput" min="0" step="1000" placeholder="Contoh: 15000" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 font-bold">
+                </div>
+
+                <div>
+                    <label for="deliveryNoteInput" class="block font-extrabold text-[#1c473a] mb-1">Keterangan &amp; Ketentuan Antar-Jemput</label>
+                    <textarea id="deliveryNoteInput" rows="3" placeholder="Keterangan area jangkauan & aturan antar-jemput..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300"></textarea>
+                    <p class="text-[11px] text-slate-500 mt-1">Aturan sistem: layanan antar-jemput dibatasi maksimal 1 unit sepeda per pemesanan.</p>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-2 shrink-0 bg-[#fbf8ef]">
+                <button type="button" onclick="closeModal('manageDeliveryModal')" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-extrabold">Batal</button>
+                <button type="button" onclick="saveDeliverySettings()" class="px-5 py-2.5 rounded-xl bg-[#1c473a] hover:bg-[#133329] text-white text-xs font-extrabold">Simpan Layanan</button>
             </div>
         </div>
     </div>
@@ -516,35 +676,48 @@
         };
 
         // ==========================================
-        // DATA KATALOG SEPEDA & PART KUSTOMISASI
+        // DATA KATALOG SEPEDA & PART KALCER
         // ==========================================
         const DEFAULT_BIKES = [
             {
                 id: 'urbantrail-mtb',
                 name: 'UrbanTrail MTB 27.5"',
-                category: 'MTB / Trail Ringan',
-                pricePer3Hours: 45000,
-                discount6Hours: 10000,
-                desc: 'Suspensi depan empuk, ban tapak sedang, lincah untuk aspal maupun jalur kerikil kota.',
+                category: 'ALL-TERRAIN / GRAVEL',
+                pricePer3Hours: 65000,
+                discount6Hours: 15000,
+                lateFeePerHour: 25000,
+                desc: 'Suspensi empuk, 24-speed Shimano, ban semi-knobby siap libas aspal & jalur tanah.',
                 image: 'https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?auto=format&fit=crop&w=800&q=80'
             },
             {
-                id: 'kalcer-commuter',
-                name: 'Kalcer Classic Commuter 700c',
-                category: 'City / Retro Kalcer',
-                pricePer3Hours: 40000,
-                discount6Hours: 10000,
-                desc: 'Rangka steel klasik santai, posisi berkendara tegak, pas untuk keliling sudut kota & ngopi.',
+                id: 'skena-aero-roadbike',
+                name: 'Skena Aero Roadbike',
+                category: 'SPEED & MORNING RIDE',
+                pricePer3Hours: 90000,
+                discount6Hours: 20000,
+                lateFeePerHour: 35000,
+                desc: 'Frame alloy ringan, ban 700x25c kencang buat morning ride & peloton santai.',
                 image: 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=800&q=80'
             },
             {
-                id: 'minivelo-street',
-                name: 'MiniVelo Street 20"',
-                category: 'Compact Urban',
-                pricePer3Hours: 38000,
-                discount6Hours: 8000,
-                desc: 'Ringkas, akselerasi ringan di jalan padat, mudah dikendalikan untuk semua tinggi badan.',
+                id: 'city-cruiser-kalcer',
+                name: 'Kalcer City Cruiser 700c',
+                category: 'CITY CRUISER',
+                pricePer3Hours: 55000,
+                discount6Hours: 10000,
+                lateFeePerHour: 20000,
+                desc: 'Posisi duduk tegak santai dengan sentuhan retro klasik buat keliling sudut kota & ngopi.',
                 image: 'https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'folding-compact-20',
+                name: 'MiniVelo Street 20"',
+                category: 'FOLDING / COMPACT',
+                pricePer3Hours: 50000,
+                discount6Hours: 10000,
+                lateFeePerHour: 20000,
+                desc: 'Lincah di jalan padat, akselerasi ringan, dan mudah dikendalikan untuk semua tinggi badan.',
+                image: 'https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?auto=format&fit=crop&w=800&q=80'
             }
         ];
 
@@ -594,26 +767,23 @@
                 id: 'acc-retro-lamp',
                 name: 'Lampu Depan Bullet Retro LED',
                 price: 5000,
-                icon: 'sun',
                 desc: 'Lampu klasik terang untuk gowes sore hingga malam.'
             },
             {
                 id: 'acc-bell',
                 name: 'Bel Kuningan Klasik (Ting-Tong)',
                 price: 0,
-                icon: 'bell',
                 desc: 'Suara nyaring khas sepeda vintage kota.'
             },
             {
                 id: 'acc-lock',
                 name: 'Kunci Gembok Rantai & Helm',
                 price: 5000,
-                icon: 'shield-check',
                 desc: 'Keamanan parkir di cafe + helm urban.'
             }
         ];
 
-        const STORAGE_KEY = 'urbancycling_palu_state_v6';
+        const STORAGE_KEY = 'urbancycling_palu_state_v7';
         const OWNER_PIN = '1899';
 
         let BIKES = JSON.parse(JSON.stringify(DEFAULT_BIKES));
@@ -622,9 +792,9 @@
         let ACCESSORIES = JSON.parse(JSON.stringify(DEFAULT_ACCESSORIES));
 
         const ALL_HOURS = [
-            '07:00', '08:00', '09:00', '10:00', '11:00', '12:00',
+            '06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00',
             '13:00', '14:00', '15:00', '16:00', '17:00', '18:00',
-            '19:00', '20:00', '21:00'
+            '19:00', '20:00', '21:00', '22:00'
         ];
 
         function getTodayFormatted() {
@@ -633,6 +803,22 @@
             const mm = String(d.getMonth() + 1).padStart(2, '0');
             const dd = String(d.getDate()).padStart(2, '0');
             return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function formatIndonesianDate(dateStr) {
+            if (!dateStr) return '-';
+            try {
+                const parts = dateStr.split('-');
+                const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+                return d.toLocaleDateString('id-ID', {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            } catch (e) {
+                return dateStr;
+            }
         }
 
         const state = {
@@ -645,10 +831,13 @@
             selectedDate: getTodayFormatted(),
             selectedDuration: 3,
             selectedHours: [],
-            openHours: new Set(['07:00', '08:00', '09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00']),
+            openHours: new Set(['06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00']),
             closedDates: new Set(),
             bookedSlotsByDate: {},
             bufferSlotsByDate: {},
+            deliveryEnabled: true,
+            deliveryFee: 15000,
+            deliveryNote: 'Unit diantar & dijemput ke alamat Anda area Kota Palu (Maksimal hanya 1 unit sepeda).',
             deliveryOption: 'basecamp',
             deliveryAddress: '',
             customerName: '',
@@ -698,17 +887,17 @@
             badge.classList.remove('hidden');
             badge.textContent = statusText;
             if (tone === 'saving') {
-                badge.className = 'text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-300 text-slate-950';
+                badge.className = 'text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-400 text-slate-950';
             } else if (tone === 'error') {
-                badge.className = 'text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-rose-500 text-white';
+                badge.className = 'text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-rose-600 text-white';
             } else {
-                badge.className = 'text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-300 text-slate-950';
+                badge.className = 'text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-600 text-white';
             }
         }
 
         function buildPersistedPayload() {
             return {
-                version: 6,
+                version: 7,
                 updatedAt: Date.now(),
                 bikes: BIKES,
                 handlebars: HANDLEBARS,
@@ -720,6 +909,9 @@
                 closedDates: Array.from(state.closedDates),
                 bookedSlotsByDate: state.bookedSlotsByDate || {},
                 bufferSlotsByDate: state.bufferSlotsByDate || {},
+                deliveryEnabled: state.deliveryEnabled !== false,
+                deliveryFee: Number(state.deliveryFee ?? 15000),
+                deliveryNote: state.deliveryNote || 'Unit diantar & dijemput ke alamat Anda area Kota Palu (Maksimal hanya 1 unit sepeda).',
                 bankAccounts: state.bankAccounts || [],
                 ownerWhatsapp: state.ownerWhatsapp || '',
                 orders: state.orders || []
@@ -761,6 +953,18 @@
                 }
                 if (parsed.bufferSlotsByDate && typeof parsed.bufferSlotsByDate === 'object') {
                     state.bufferSlotsByDate = parsed.bufferSlotsByDate;
+                }
+                if (typeof parsed.deliveryEnabled === 'boolean') {
+                    state.deliveryEnabled = parsed.deliveryEnabled;
+                    if (!state.deliveryEnabled && state.deliveryOption === 'delivery') {
+                        state.deliveryOption = 'basecamp';
+                    }
+                }
+                if (typeof parsed.deliveryFee === 'number' && !Number.isNaN(parsed.deliveryFee)) {
+                    state.deliveryFee = parsed.deliveryFee;
+                }
+                if (typeof parsed.deliveryNote === 'string' && parsed.deliveryNote.trim() !== '') {
+                    state.deliveryNote = parsed.deliveryNote;
                 }
                 if (Array.isArray(parsed.bankAccounts) && parsed.bankAccounts.length > 0) {
                     state.bankAccounts = parsed.bankAccounts;
@@ -855,7 +1059,7 @@
         }
 
         // ==========================================
-        // UTILITAS KOMPRESI GAMBAR & FORMAT RUPIAH
+        // UTILITAS KOMPRESI & UI
         // ==========================================
         function formatRupiah(num) {
             return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
@@ -867,7 +1071,7 @@
             el.textContent = msg;
             el.classList.remove('hidden');
             clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3400);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
         }
 
         function openModal(id) {
@@ -907,39 +1111,63 @@
         }
 
         // ==========================================
-        // RENDER KATALOG SEPEDA
+        // RENDER KATALOG SEPEDA (GAYA RETRO CARD)
         // ==========================================
         function renderBikeCatalog() {
             const grid = document.getElementById('bikeCatalogGrid');
+            const countText = document.getElementById('availableBikesCountText');
+            if (countText) countText.textContent = BIKES.length;
             if (!grid) return;
+
             grid.innerHTML = BIKES.map((bike) => {
                 const isSelected = state.selectedBikeId === bike.id;
                 const imgSrc = state.customPartImages['bike_' + bike.id] || bike.image;
+                const discount6 = bike.discount6Hours || 10000;
+
                 return `
-                    <div onclick="selectBike('${bike.id}')" class="cursor-pointer rounded-2xl border-2 transition overflow-hidden flex flex-col justify-between ${isSelected ? 'border-[#1e463a] bg-emerald-50/40 shadow-md' : 'border-slate-200 bg-white hover:border-slate-300'}">
+                    <div onclick="selectBike('${bike.id}')" class="cursor-pointer rounded-2xl transition overflow-hidden flex flex-col justify-between bg-white ${isSelected ? 'bike-card-selected' : 'bike-card-normal hover:border-[#d95d39]'}">
                         <div>
-                            <div class="relative h-36 bg-slate-100 overflow-hidden">
-                                <img src="${imgSrc}" alt="${bike.name}" onerror="this.src='https://placehold.co/600x400/e2e8f0/475569?text=Sepeda'" class="w-full h-full object-cover">
-                                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/80 text-white">${bike.category}</span>
-                                ${state.isOwnerMode ? `<button type="button" onclick="event.stopPropagation(); openEditPartImageModal('bike_${bike.id}', '${bike.name}', '${imgSrc}')" class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[10px] font-extrabold shadow">Ganti Foto</button>` : ''}
+                            <div class="relative h-44 bg-slate-100 overflow-hidden border-b border-slate-200">
+                                <img src="${imgSrc}" alt="${bike.name}" onerror="this.src='https://placehold.co/600x400/fbf8ef/1c473a?text=UrbanCycling'" class="w-full h-full object-cover">
+                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#1c473a]/95 text-[#fbf8ef] border border-white/20 shadow-sm">
+                                    ${bike.category}
+                                </span>
+                                ${isSelected ? `
+                                    <span class="absolute top-3 right-3 w-7 h-7 rounded-full bg-[#d95d39] text-white border-2 border-white flex items-center justify-center shadow">
+                                        <i data-lucide="check" class="w-4 h-4"></i>
+                                    </span>
+                                ` : ''}
+                                ${state.isOwnerMode ? `
+                                    <button type="button" onclick="event.stopPropagation(); openEditPartImageModal('bike_${bike.id}', '${bike.name}', '${imgSrc}')" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-[#e6a82e] text-[#133329] border border-[#133329] text-[10px] font-extrabold shadow">
+                                        Ganti Foto
+                                    </button>
+                                ` : ''}
                             </div>
-                            <div class="p-3.5">
-                                <h3 class="font-bold text-sm text-slate-900">${bike.name}</h3>
-                                <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${bike.desc}</p>
+                            <div class="p-4">
+                                <h3 class="font-display font-extrabold text-base text-[#1c473a]">${bike.name}</h3>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">${bike.desc}</p>
                             </div>
                         </div>
-                        <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-100 flex items-center justify-between">
-                            <div>
-                                <span class="text-xs font-extrabold text-[#1e463a]">${formatRupiah(bike.pricePer3Hours)}</span>
-                                <span class="text-[10px] text-slate-400 block">/ 3 jam pertama</span>
+
+                        <div class="px-4 pb-4 pt-3 border-t border-slate-100 space-y-2">
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-xs font-bold text-slate-500">Paket 3 Jam</span>
+                                <div>
+                                    <span class="text-sm font-extrabold text-[#d95d39]">${formatRupiah(bike.pricePer3Hours)}</span>
+                                    <span class="text-[11px] text-slate-400">/3 jam</span>
+                                </div>
                             </div>
-                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${isSelected ? 'bg-[#1e463a] text-white' : 'bg-slate-100 text-slate-700'}">
-                                ${isSelected ? 'Dipilih' : 'Pilih'}
-                            </span>
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold text-[#1c473a]">Sewa 6 Jam Hemat</span>
+                                <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-[#1c473a] border border-emerald-300 text-[10px] font-extrabold">
+                                    Potongan ${formatRupiah(discount6)}
+                                </span>
+                            </div>
                         </div>
                     </div>
                 `;
             }).join('');
+            refreshIcons();
         }
 
         function selectBike(bikeId) {
@@ -949,7 +1177,7 @@
         }
 
         // ==========================================
-        // RENDER PART KUSTOMISASI & AKSESORIS
+        // RENDER CUSTOM PART & AKSESORIS
         // ==========================================
         function renderCustomParts() {
             const hbContainer = document.getElementById('handlebarOptions');
@@ -958,16 +1186,16 @@
                     const isSelected = state.selectedHandlebarId === hb.id;
                     const imgSrc = state.customPartImages[hb.id] || hb.image;
                     return `
-                        <div onclick="selectHandlebar('${hb.id}')" class="cursor-pointer rounded-2xl border-2 p-3 transition flex flex-col justify-between ${isSelected ? 'border-[#1e463a] bg-emerald-50/40' : 'border-slate-200 hover:border-slate-300'}">
+                        <div onclick="selectHandlebar('${hb.id}')" class="cursor-pointer rounded-2xl p-3 transition flex flex-col justify-between bg-white ${isSelected ? 'bike-card-selected' : 'border-2 border-slate-200 hover:border-[#1c473a]'}">
                             <div>
-                                <div class="relative h-24 rounded-xl overflow-hidden bg-slate-100 mb-2.5">
-                                    <img src="${imgSrc}" alt="${hb.name}" onerror="this.src='https://placehold.co/400x300/e2e8f0/475569?text=Stang'" class="w-full h-full object-cover">
-                                    ${state.partEditMode ? `<button type="button" onclick="event.stopPropagation(); openEditPartImageModal('${hb.id}', '${hb.name}', '${imgSrc}')" class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-bold">Foto</button>` : ''}
+                                <div class="relative h-24 rounded-xl overflow-hidden bg-slate-100 mb-2.5 border border-slate-200">
+                                    <img src="${imgSrc}" alt="${hb.name}" onerror="this.src='https://placehold.co/400x300/fbf8ef/1c473a?text=Stang'" class="w-full h-full object-cover">
+                                    ${state.partEditMode ? `<button type="button" onclick="event.stopPropagation(); openEditPartImageModal('${hb.id}', '${hb.name}', '${imgSrc}')" class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-[#e6a82e] text-[#133329] border border-[#133329] text-[10px] font-extrabold">Foto</button>` : ''}
                                 </div>
-                                <p class="font-bold text-xs text-slate-900">${hb.name}</p>
+                                <p class="font-extrabold text-xs text-[#1c473a]">${hb.name}</p>
                                 <p class="text-[11px] text-slate-500 mt-0.5">${hb.desc}</p>
                             </div>
-                            <p class="mt-2 text-xs font-extrabold text-[#1e463a]">${hb.price === 0 ? 'Gratis (Standar)' : '+' + formatRupiah(hb.price)}</p>
+                            <p class="mt-2 text-xs font-extrabold ${hb.price === 0 ? 'text-emerald-700' : 'text-[#d95d39]'}">${hb.price === 0 ? 'Gratis (Standar)' : '+' + formatRupiah(hb.price)}</p>
                         </div>
                     `;
                 }).join('');
@@ -979,15 +1207,15 @@
                     const isSelected = state.selectedCargoIds.includes(cg.id);
                     const imgSrc = state.customPartImages[cg.id] || cg.image;
                     return `
-                        <div onclick="toggleCargoPart('${cg.id}')" class="cursor-pointer rounded-2xl border-2 p-3 transition flex items-center gap-3 ${isSelected ? 'border-[#1e463a] bg-emerald-50/40' : 'border-slate-200 hover:border-slate-300'}">
-                            <div class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0">
-                                <img src="${imgSrc}" alt="${cg.name}" onerror="this.src='https://placehold.co/300x300/e2e8f0/475569?text=Part'" class="w-full h-full object-cover">
-                                ${state.partEditMode ? `<button type="button" onclick="event.stopPropagation(); openEditPartImageModal('${cg.id}', '${cg.name}', '${imgSrc}')" class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-bold">Foto</button>` : ''}
+                        <div onclick="toggleCargoPart('${cg.id}')" class="cursor-pointer rounded-2xl p-3 transition flex items-center gap-3 bg-white ${isSelected ? 'bike-card-selected' : 'border-2 border-slate-200 hover:border-[#1c473a]'}">
+                            <div class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
+                                <img src="${imgSrc}" alt="${cg.name}" onerror="this.src='https://placehold.co/300x300/fbf8ef/1c473a?text=Part'" class="w-full h-full object-cover">
+                                ${state.partEditMode ? `<button type="button" onclick="event.stopPropagation(); openEditPartImageModal('${cg.id}', '${cg.name}', '${imgSrc}')" class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-[#e6a82e] text-[#133329] text-[9px] font-extrabold">Foto</button>` : ''}
                             </div>
                             <div class="flex-1">
-                                <p class="font-bold text-xs text-slate-900">${cg.name}</p>
+                                <p class="font-extrabold text-xs text-[#1c473a]">${cg.name}</p>
                                 <p class="text-[11px] text-slate-500 mt-0.5">${cg.desc}</p>
-                                <p class="mt-1.5 text-xs font-extrabold text-[#1e463a]">+${formatRupiah(cg.price)}</p>
+                                <p class="mt-1.5 text-xs font-extrabold text-[#d95d39]">+${formatRupiah(cg.price)}</p>
                             </div>
                         </div>
                     `;
@@ -999,12 +1227,10 @@
                 accContainer.innerHTML = ACCESSORIES.map((acc) => {
                     const isSelected = state.selectedAccessoryIds.includes(acc.id);
                     return `
-                        <div onclick="toggleAccessory('${acc.id}')" class="cursor-pointer rounded-2xl border-2 p-3 transition ${isSelected ? 'border-[#1e463a] bg-emerald-50/40' : 'border-slate-200 hover:border-slate-300'}">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="font-bold text-xs text-slate-900">${acc.name}</span>
-                            </div>
-                            <p class="text-[11px] text-slate-500">${acc.desc}</p>
-                            <p class="mt-2 text-xs font-extrabold text-[#1e463a]">${acc.price === 0 ? 'Termasuk' : '+' + formatRupiah(acc.price)}</p>
+                        <div onclick="toggleAccessory('${acc.id}')" class="cursor-pointer rounded-2xl p-3 transition bg-white ${isSelected ? 'bike-card-selected' : 'border-2 border-slate-200 hover:border-[#1c473a]'}">
+                            <p class="font-extrabold text-xs text-[#1c473a]">${acc.name}</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">${acc.desc}</p>
+                            <p class="mt-2 text-xs font-extrabold ${acc.price === 0 ? 'text-emerald-700' : 'text-[#d95d39]'}">${acc.price === 0 ? 'Gratis' : '+' + formatRupiah(acc.price)}</p>
                         </div>
                     `;
                 }).join('');
@@ -1042,9 +1268,9 @@
             document.querySelectorAll('.dur-btn').forEach((btn) => {
                 const dur = Number(btn.dataset.dur);
                 if (dur === hours) {
-                    btn.className = 'dur-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition bg-[#1e463a] text-white border-[#1e463a]';
+                    btn.className = 'dur-btn py-2.5 px-2 rounded-xl border-2 text-xs font-extrabold transition bg-[#1c473a] text-white border-[#1c473a]';
                 } else {
-                    btn.className = 'dur-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+                    btn.className = 'dur-btn py-2.5 px-2 rounded-xl border-2 text-xs font-extrabold transition bg-[#fbf8ef] text-[#1c473a] border-[#1c473a] hover:bg-[#efe6ce]';
                 }
             });
             renderScheduleSection();
@@ -1065,9 +1291,7 @@
             if (!grid) return;
 
             const isDateClosed = state.closedDates.has(state.selectedDate);
-            if (closedNotice) {
-                closedNotice.classList.toggle('hidden', !isDateClosed);
-            }
+            if (closedNotice) closedNotice.classList.toggle('hidden', !isDateClosed);
 
             const bookedSet = getBookedSetForDate(state.selectedDate);
             const bufferSet = getBufferSetForDate(state.selectedDate);
@@ -1079,7 +1303,7 @@
                 const isSelected = state.selectedHours.includes(hour);
 
                 let statusLabel = 'Tersedia';
-                let btnClass = 'bg-white border-slate-300 text-slate-800 hover:border-[#1e463a]';
+                let btnClass = 'bg-[#fbf8ef] border-[#1c473a]/40 text-[#1c473a] hover:border-[#d95d39]';
 
                 if (isDateClosed && !state.isOwnerMode) {
                     statusLabel = 'Libur';
@@ -1089,21 +1313,21 @@
                     btnClass = 'bg-slate-200 border-slate-300 text-slate-500 ' + (state.isOwnerMode ? 'cursor-pointer' : 'cursor-not-allowed');
                 } else if (isBuffer) {
                     statusLabel = 'Jeda Cek';
-                    btnClass = 'bg-amber-100 border-amber-300 text-amber-900 ' + (state.isOwnerMode ? 'cursor-pointer' : 'cursor-not-allowed');
+                    btnClass = 'bg-amber-100 border-amber-400 text-amber-900 ' + (state.isOwnerMode ? 'cursor-pointer' : 'cursor-not-allowed');
                 } else if (!isOpenHour) {
                     statusLabel = 'Tutup';
                     btnClass = 'bg-slate-100 border-slate-200 text-slate-400 ' + (state.isOwnerMode ? 'cursor-pointer' : 'cursor-not-allowed');
                 }
 
                 if (isSelected) {
-                    statusLabel = idx === ALL_HOURS.indexOf(state.selectedHours[0]) ? 'Mulai' : 'Aktif';
-                    btnClass = 'bg-[#1e463a] border-[#1e463a] text-white shadow-sm';
+                    statusLabel = idx === ALL_HOURS.indexOf(state.selectedHours[0]) ? 'Mulai' : 'Sewa';
+                    btnClass = 'bg-[#d95d39] border-[#133329] text-white shadow-[2px_2px_0px_#133329]';
                 }
 
                 return `
-                    <button type="button" onclick="handleHourClick('${hour}')" class="py-2.5 px-2 rounded-xl border text-center transition ${btnClass}">
+                    <button type="button" onclick="handleHourClick('${hour}')" class="py-2.5 px-2 rounded-xl border-2 text-center transition ${btnClass}">
                         <span class="block text-xs font-extrabold">${hour}</span>
-                        <span class="block text-[10px] mt-0.5 font-medium">${statusLabel}</span>
+                        <span class="block text-[10px] mt-0.5 font-bold">${statusLabel}</span>
                     </button>
                 `;
             }).join('');
@@ -1113,7 +1337,6 @@
             const bookedSet = getBookedSetForDate(state.selectedDate);
             const bufferSet = getBufferSetForDate(state.selectedDate);
 
-            // Mode Pemilik: kelola jam buka/tutup atau buka kunci slot
             if (state.isOwnerMode) {
                 if (bookedSet.has(hour)) {
                     bookedSet.delete(hour);
@@ -1122,7 +1345,7 @@
                 } else if (bufferSet.has(hour)) {
                     bufferSet.delete(hour);
                     state.bufferSlotsByDate[state.selectedDate] = Array.from(bufferSet);
-                    showToast(`Jeda cek ${hour} dihapus.`);
+                    showToast(`Jeda pembersihan ${hour} dihapus.`);
                 } else if (state.openHours.has(hour)) {
                     state.openHours.delete(hour);
                     showToast(`Jam operasional ${hour} ditutup.`);
@@ -1140,9 +1363,9 @@
                 return;
             }
 
-            // Aturan: Jam tutup operasional TIDAK BISA dipilih sebagai jam mulai sewa (untuk semua paket)
+            // Jam tutup TIDAK BISA dipilih sebagai jam mulai sewa
             if (!state.openHours.has(hour) || bookedSet.has(hour) || bufferSet.has(hour)) {
-                showToast('Jam mulai harus dipilih pada slot jam operasional yang tersedia.');
+                showToast('Jam mulai hanya dapat dipilih pada jam operasional yang buka.');
                 return;
             }
 
@@ -1153,16 +1376,16 @@
             for (let i = 0; i < neededSlots; i++) {
                 const slotHour = ALL_HOURS[startIndex + i];
                 if (!slotHour) {
-                    showToast(`Durasi ${neededSlots} jam melewati batas akhir hari (21:00). Pilih jam mulai lebih awal.`);
+                    showToast(`Durasi ${neededSlots} jam melewati jam operasional akhir (22:00). Pilih jam mulai lebih awal.`);
                     return;
                 }
                 if (bookedSet.has(slotHour) || bufferSet.has(slotHour)) {
-                    showToast(`Slot ${slotHour} sudah terpesan atau dalam jeda pembersihan.`);
+                    showToast(`Slot ${slotHour} sudah terpesan atau dalam jeda pengecekan.`);
                     return;
                 }
-                // Paket 3 jam wajib semua slot di jam buka; paket > 3 jam mengabaikan jam tutup pada lanjutan/akhir sewa
+                // Paket 3 jam wajib semua slot jam buka; paket > 3 jam mengabaikan jam tutup pada lanjutan/akhir sewa
                 if (state.selectedDuration <= 3 && !state.openHours.has(slotHour)) {
-                    showToast(`Slot ${slotHour} tutup operasional. Gunakan paket 6/9/12 jam untuk melewati jam istirahat.`);
+                    showToast(`Slot ${slotHour} tutup operasional. Pilih paket 6/9/12 jam untuk melewati jam istirahat.`);
                     return;
                 }
                 candidateHours.push(slotHour);
@@ -1192,49 +1415,75 @@
         function renderDeliveryOptions() {
             const grid = document.getElementById('deliveryOptionsGrid');
             const addrBox = document.getElementById('deliveryAddressBox');
+            const heroBadge = document.getElementById('heroDeliveryBadge');
+            const policyText = document.getElementById('deliveryPolicyNoticeText');
             if (!grid) return;
+
+            const isDeliveryActive = state.deliveryEnabled !== false;
+            const currentDeliveryFee = Number(state.deliveryFee ?? 15000);
+            const currentDeliveryNote = state.deliveryNote || 'Unit diantar & dijemput ke alamat Anda area Kota Palu (Maksimal hanya 1 unit sepeda).';
+
+            if (heroBadge) {
+                heroBadge.classList.toggle('hidden', !isDeliveryActive);
+            }
+
+            if (policyText) {
+                policyText.innerHTML = isDeliveryActive
+                    ? `<span class="font-extrabold">Ketentuan Antar-Jemput:</span> Layanan antar-jemput berlaku <strong>maksimal hanya penyewaan 1 unit sepeda</strong> per jadwal pemesanan (Tarif: <strong>${currentDeliveryFee === 0 ? 'Gratis' : formatRupiah(currentDeliveryFee)}</strong>).`
+                    : `<span class="font-extrabold">Info Pengambilan:</span> Layanan antar-jemput sedang nonaktif sementara. Pengambilan &amp; pengembalian unit dilakukan langsung di Basecamp UrbanCycling Palu.`;
+            }
+
+            if (!isDeliveryActive && state.deliveryOption === 'delivery') {
+                state.deliveryOption = 'basecamp';
+            }
 
             const options = [
                 {
                     id: 'basecamp',
-                    title: 'Ambil Sendiri di Basecamp',
+                    title: 'Ambil di Basecamp',
                     fee: 0,
                     desc: 'Gratis — Ambil & kembalikan unit langsung di Basecamp UrbanCycling Palu.'
-                },
-                {
-                    id: 'delivery',
-                    title: 'Layanan Antar-Jemput Kota Palu',
-                    fee: 15000,
-                    desc: 'Unit diantar & dijemput ke lokasi Anda (Maksimal 1 unit sepeda per pesanan).'
                 }
             ];
 
+            if (isDeliveryActive) {
+                options.push({
+                    id: 'delivery',
+                    title: 'Layanan Antar-Jemput Kota Palu',
+                    fee: currentDeliveryFee,
+                    desc: currentDeliveryNote
+                });
+            }
+
+            grid.className = isDeliveryActive ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3';
             grid.innerHTML = options.map((opt) => {
                 const isSelected = state.deliveryOption === opt.id;
                 return `
-                    <div onclick="selectDeliveryOption('${opt.id}')" class="cursor-pointer rounded-2xl border-2 p-4 transition ${isSelected ? 'border-[#1e463a] bg-emerald-50/40' : 'border-slate-200 hover:border-slate-300'}">
+                    <div onclick="selectDeliveryOption('${opt.id}')" class="cursor-pointer rounded-2xl p-4 transition bg-white ${isSelected ? 'bike-card-selected' : 'border-2 border-slate-200 hover:border-[#1c473a]'}">
                         <div class="flex items-center justify-between mb-1">
-                            <span class="font-bold text-xs text-slate-900">${opt.title}</span>
-                            <span class="text-xs font-extrabold text-[#1e463a]">${opt.fee === 0 ? 'Gratis' : '+' + formatRupiah(opt.fee)}</span>
+                            <span class="font-extrabold text-xs text-[#1c473a]">${opt.title}</span>
+                            <span class="text-xs font-extrabold ${opt.fee === 0 ? 'text-emerald-700' : 'text-[#d95d39]'}">${opt.fee === 0 ? 'Gratis' : '+' + formatRupiah(opt.fee)}</span>
                         </div>
-                        <p class="text-[11px] text-slate-500 leading-relaxed">${opt.desc}</p>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">${opt.desc}</p>
                     </div>
                 `;
             }).join('');
 
-            if (addrBox) {
-                addrBox.classList.toggle('hidden', state.deliveryOption !== 'delivery');
-            }
+            if (addrBox) addrBox.classList.toggle('hidden', state.deliveryOption !== 'delivery' || !isDeliveryActive);
         }
 
         function selectDeliveryOption(optId) {
+            if (optId === 'delivery' && state.deliveryEnabled === false) {
+                showToast('Layanan antar-jemput sedang nonaktif.');
+                return;
+            }
             state.deliveryOption = optId;
             renderDeliveryOptions();
             updateSummary();
         }
 
         // ==========================================
-        // RINGKASAN HARGA & CHECKOUT
+        // RINGKASAN SETUP & SEWA (SESUAI GAMBAR)
         // ==========================================
         function calculateTotalPrice() {
             const bike = BIKES.find(b => b.id === state.selectedBikeId) || BIKES[0];
@@ -1257,7 +1506,11 @@
                 return sum + (item ? item.price : 0);
             }, 0);
 
-            const deliveryCost = state.deliveryOption === 'delivery' ? 15000 : 0;
+            const deliveryCost = (state.deliveryOption === 'delivery' && state.deliveryEnabled !== false)
+                ? Number(state.deliveryFee ?? 15000)
+                : 0;
+            const hasSelectedHours = state.selectedHours.length > 0;
+
             return {
                 bike,
                 bikeCost,
@@ -1266,44 +1519,62 @@
                 cargoCost,
                 accCost,
                 deliveryCost,
-                total: bikeCost + hbCost + cargoCost + accCost + deliveryCost
+                hasSelectedHours,
+                total: hasSelectedHours ? (bikeCost + hbCost + cargoCost + accCost + deliveryCost) : 0
             };
         }
 
         function updateSummary() {
+            const bikeCardEl = document.getElementById('summarySelectedBikeCard');
             const container = document.getElementById('summaryContent');
             const totalEl = document.getElementById('summaryTotalPrice');
             if (!container || !totalEl) return;
 
             const calc = calculateTotalPrice();
-            const scheduleText = state.selectedHours.length > 0
-                ? `${state.selectedDate} (${state.selectedHours[0]} — ${state.selectedDuration} Jam)`
-                : `${state.selectedDate} (Belum pilih jam)`;
+            const bikeImg = state.customPartImages['bike_' + calc.bike.id] || calc.bike.image;
+            const lateFee = calc.bike.lateFeePerHour || 25000;
+
+            if (bikeCardEl) {
+                bikeCardEl.innerHTML = `
+                    <img src="${bikeImg}" alt="${calc.bike.name}" class="w-14 h-14 rounded-xl object-cover border border-[#1c473a]/30 shrink-0 bg-white">
+                    <div class="min-w-0">
+                        <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#d95d39] truncate">${calc.bike.category}</span>
+                        <p class="font-display font-extrabold text-sm text-[#1c473a] truncate">${calc.bike.name}</p>
+                        <p class="text-[11px] font-bold text-[#1c473a]/80">${formatRupiah(calc.bike.pricePer3Hours)}/3 jam <span class="text-slate-500 font-normal">(Denda telat ${formatRupiah(lateFee)}/jam)</span></p>
+                    </div>
+                `;
+            }
+
+            const durationText = calc.hasSelectedHours
+                ? `${state.selectedHours[0]} (${state.selectedDuration} jam)`
+                : `Pilih jam mulai (${state.selectedDuration} jam)`;
 
             container.innerHTML = `
-                <div class="flex justify-between">
-                    <span>Unit Sepeda (1 Unit):</span>
-                    <span class="font-bold text-slate-900 text-right">${calc.bike.name}</span>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">Tanggal Gowes</span>
+                    <span class="font-extrabold text-[#1c473a]">${formatIndonesianDate(state.selectedDate)}</span>
                 </div>
-                <div class="flex justify-between">
-                    <span>Tarif (${state.selectedDuration} Jam):</span>
-                    <span class="font-bold text-slate-900">${formatRupiah(calc.bikeCost)}</span>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">Durasi Paket (${state.selectedDuration} jam)</span>
+                    <span class="font-extrabold text-[#1c473a]">${durationText}</span>
                 </div>
-                <div class="flex justify-between">
-                    <span>Stang (${calc.hb ? calc.hb.name : '-'}):</span>
-                    <span class="font-bold text-slate-900">${formatRupiah(calc.hbCost)}</span>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">Sewa Unit (Paket ${state.selectedDuration} jam)</span>
+                    <span class="font-extrabold text-[#1c473a]">${calc.hasSelectedHours ? formatRupiah(calc.bikeCost) : 'Rp 0'}</span>
                 </div>
-                <div class="flex justify-between">
-                    <span>Keranjang / Rak &amp; Aksesoris:</span>
-                    <span class="font-bold text-slate-900">${formatRupiah(calc.cargoCost + calc.accCost)}</span>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">Stang: ${calc.hb ? calc.hb.name : '-'}</span>
+                    <span class="font-extrabold ${calc.hbCost === 0 ? 'text-emerald-700' : 'text-[#1c473a]'}">${calc.hbCost === 0 ? 'Gratis' : formatRupiah(calc.hbCost)}</span>
                 </div>
-                <div class="flex justify-between">
-                    <span>Jadwal:</span>
-                    <span class="font-bold text-slate-900 text-right">${scheduleText}</span>
-                </div>
-                <div class="flex justify-between">
-                    <span>Pengambilan:</span>
-                    <span class="font-bold text-slate-900">${state.deliveryOption === 'delivery' ? 'Antar-Jemput (+Rp 15.000)' : 'Ambil di Basecamp'}</span>
+                ${(calc.cargoCost + calc.accCost) > 0 ? `
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-500">Keranjang &amp; Aksesoris</span>
+                        <span class="font-extrabold text-[#1c473a]">${formatRupiah(calc.cargoCost + calc.accCost)}</span>
+                    </div>
+                ` : ''}
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">${state.deliveryOption === 'delivery' ? 'Antar-Jemput (Maks 1 Unit)' : 'Ambil di Basecamp'}</span>
+                    <span class="font-extrabold ${calc.deliveryCost === 0 ? 'text-emerald-700' : 'text-[#1c473a]'}">${calc.deliveryCost === 0 ? 'Gratis' : formatRupiah(calc.deliveryCost)}</span>
                 </div>
             `;
 
@@ -1312,11 +1583,11 @@
 
         function handleProceedBooking() {
             if (state.selectedHours.length === 0) {
-                showToast('Silakan pilih jam mulai sewa terlebih dahulu.');
+                showToast('Silakan pilih jam mulai sewa pada Langkah 3 terlebih dahulu.');
                 return;
             }
             if (!state.customerName.trim() || !state.customerWhatsapp.trim()) {
-                showToast('Lengkapi Nama Lengkap dan Nomor WhatsApp penyewa.');
+                showToast('Isi Nama Penyewa dan Nomor WhatsApp terlebih dahulu.');
                 return;
             }
             if (state.deliveryOption === 'delivery' && !state.deliveryAddress.trim()) {
@@ -1329,10 +1600,10 @@
 
             const bankListEl = document.getElementById('bankAccountsList');
             bankListEl.innerHTML = state.bankAccounts.filter(b => b.active).map(b => `
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div class="p-3 rounded-xl bg-[#fbf8ef] border border-[#1c473a]/40 flex items-center justify-between">
                     <div>
-                        <span class="font-extrabold text-slate-900">${b.bankName}</span> — <span class="font-mono font-bold text-emerald-900">${b.accountNumber}</span>
-                        <span class="block text-[11px] text-slate-500">a.n. ${b.accountHolder}</span>
+                        <span class="font-extrabold text-[#1c473a]">${b.bankName}</span> — <span class="font-mono font-extrabold text-[#d95d39]">${b.accountNumber}</span>
+                        <span class="block text-[11px] text-slate-600">a.n. ${b.accountHolder}</span>
                     </div>
                 </div>
             `).join('');
@@ -1354,23 +1625,20 @@
 
         function confirmBookingSubmission() {
             if (!tempPaymentProofDataUrl) {
-                showToast('Mohon unggah foto bukti transfer terlebih dahulu.');
+                showToast('Mohon unggah bukti transfer terlebih dahulu.');
                 return;
             }
 
             const calc = calculateTotalPrice();
             const orderId = 'UC-' + String(Date.now()).slice(-6);
 
-            // Kunci jam sewa & 1 jam jeda pembersihan setelahnya
             const bookedSet = getBookedSetForDate(state.selectedDate);
             const bufferSet = getBufferSetForDate(state.selectedDate);
             state.selectedHours.forEach(h => bookedSet.add(h));
 
             const lastHour = state.selectedHours[state.selectedHours.length - 1];
             const afterIdx = ALL_HOURS.indexOf(lastHour) + 1;
-            if (ALL_HOURS[afterIdx]) {
-                bufferSet.add(ALL_HOURS[afterIdx]);
-            }
+            if (ALL_HOURS[afterIdx]) bufferSet.add(ALL_HOURS[afterIdx]);
 
             state.bookedSlotsByDate[state.selectedDate] = Array.from(bookedSet);
             state.bufferSlotsByDate[state.selectedDate] = Array.from(bufferSet);
@@ -1397,7 +1665,7 @@
 
             closeModal('paymentModal');
             refreshAllUI();
-            showToast(`Pesanan ${orderId} berhasil dikirim & jadwal dikunci!`);
+            showToast(`Pesanan ${orderId} terkirim & slot jam berhasil dikunci!`);
         }
 
         function updateOrdersBadge() {
@@ -1413,18 +1681,18 @@
                 container.innerHTML = `<p class="text-center text-slate-500 py-8">Belum ada pesanan tercatat.</p>`;
             } else {
                 container.innerHTML = state.orders.map((ord, idx) => `
-                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+                    <div class="p-4 rounded-2xl border-2 border-[#1c473a]/30 bg-[#fbf8ef] space-y-2">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="font-extrabold text-slate-900">${ord.id} — ${ord.customerName} (${ord.customerWhatsapp})</span>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${ord.status === 'Terverifikasi' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}">${ord.status}</span>
+                            <span class="font-extrabold text-[#1c473a]">${ord.id} — ${ord.customerName} (${ord.customerWhatsapp})</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${ord.status === 'Terverifikasi' ? 'bg-emerald-600 text-white' : 'bg-amber-200 text-amber-950'}">${ord.status}</span>
                         </div>
-                        <p class="text-slate-600">${ord.bikeName} | ${ord.date} (${ord.hours[0]} • ${ord.duration} Jam) | Total: <strong>${formatRupiah(ord.totalPrice)}</strong></p>
+                        <p class="text-slate-700">${ord.bikeName} | ${ord.date} (${ord.hours[0]} • ${ord.duration} Jam) | Total: <strong>${formatRupiah(ord.totalPrice)}</strong></p>
                         ${ord.deliveryOption === 'delivery' ? `<p class="text-slate-600">Antar-Jemput (1 Unit): ${ord.deliveryAddress}</p>` : ''}
                         ${ord.proofImage ? `<img src="${ord.proofImage}" alt="Bukti Transfer" class="max-h-36 rounded-xl border border-slate-300">` : ''}
                         ${state.isOwnerMode ? `
                             <div class="flex gap-2 pt-2">
-                                <button type="button" onclick="verifyOrderStatus(${idx}, 'Terverifikasi')" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-bold">Verifikasi Lunas</button>
-                                <button type="button" onclick="deleteOrderRecord(${idx})" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold">Hapus</button>
+                                <button type="button" onclick="verifyOrderStatus(${idx}, 'Terverifikasi')" class="px-3 py-1.5 rounded-xl bg-[#1c473a] text-white font-extrabold">Verifikasi Lunas</button>
+                                <button type="button" onclick="deleteOrderRecord(${idx})" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-extrabold">Hapus</button>
                             </div>
                         ` : ''}
                     </div>
@@ -1446,11 +1714,11 @@
             saveStateToStorage(true);
             openOrdersModal();
             updateOrdersBadge();
-            showToast('Data pesanan dihapus.');
+            showToast('Pesanan dihapus.');
         }
 
         // ==========================================
-        // KONTROL MODE PEMILIK (PIN 1899)
+        // MODE PEMILIK (PIN 1899)
         // ==========================================
         function toggleOwnerMode() {
             if (state.isOwnerMode) {
@@ -1474,9 +1742,9 @@
                 updateOwnerUI();
                 refreshAllUI();
                 updateCloudSyncBadge('Firebase Live', 'ok');
-                showToast('Mode Pemilik Aktif! Perubahan otomatis tersimpan ke Firebase.');
+                showToast('Mode Pemilik Aktif! Perubahan tersimpan permanen ke Firebase.');
             } else {
-                showToast('PIN salah. Coba lagi.');
+                showToast('PIN salah. Silakan coba kembali.');
             }
         }
 
@@ -1487,7 +1755,6 @@
             document.getElementById('ownerPartControls').classList.toggle('hidden', !isOwner);
             document.getElementById('ownerToggleClosedDateBtn').classList.toggle('hidden', !isOwner);
             document.getElementById('ownerHourHint').classList.toggle('hidden', !isOwner);
-            document.getElementById('ownerModeBtnText').textContent = isOwner ? 'Keluar Pemilik' : 'Mode Pemilik';
             if (!isOwner) updateCloudSyncBadge('', 'ok');
         }
 
@@ -1560,10 +1827,10 @@
                 list.innerHTML = BIKES.map((b, idx) => `
                     <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200">
                         <div>
-                            <span class="font-bold text-slate-900">${b.name}</span>
+                            <span class="font-extrabold text-[#1c473a]">${b.name}</span>
                             <span class="block text-[11px] text-slate-500">${b.category} • ${formatRupiah(b.pricePer3Hours)}/3 jam</span>
                         </div>
-                        ${BIKES.length > 1 ? `<button type="button" onclick="removeBikeUnit(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-bold">Hapus</button>` : ''}
+                        ${BIKES.length > 1 ? `<button type="button" onclick="removeBikeUnit(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-extrabold">Hapus</button>` : ''}
                     </div>
                 `).join('');
             }
@@ -1572,9 +1839,11 @@
 
         async function addNewBikeUnit() {
             const name = document.getElementById('newBikeName').value.trim();
-            const category = document.getElementById('newBikeCategory').value.trim() || 'Urban Custom';
-            const price = Number(document.getElementById('newBikePrice').value) || 40000;
-            const desc = document.getElementById('newBikeDesc').value.trim() || 'Unit sepeda nyaman untuk keliling kota Palu.';
+            const category = document.getElementById('newBikeCategory').value.trim() || 'URBAN KALCER';
+            const price = Number(document.getElementById('newBikePrice').value) || 65000;
+            const discount6 = Number(document.getElementById('newBikeDiscount6').value) || 15000;
+            const lateFee = Number(document.getElementById('newBikeLateFee').value) || 25000;
+            const desc = document.getElementById('newBikeDesc').value.trim() || 'Unit sepeda nyaman untuk keliling sudut kota Palu.';
             const fileInput = document.getElementById('newBikeImageInput');
 
             if (!name) {
@@ -1592,7 +1861,8 @@
                 name,
                 category,
                 pricePer3Hours: price,
-                discount6Hours: 10000,
+                discount6Hours: discount6,
+                lateFeePerHour: lateFee,
                 desc,
                 image: imageUrl
             });
@@ -1600,6 +1870,8 @@
             document.getElementById('newBikeName').value = '';
             document.getElementById('newBikeCategory').value = '';
             document.getElementById('newBikePrice').value = '';
+            document.getElementById('newBikeDiscount6').value = '';
+            document.getElementById('newBikeLateFee').value = '';
             document.getElementById('newBikeDesc').value = '';
             fileInput.value = '';
 
@@ -1632,10 +1904,10 @@
                 list.innerHTML = all.map(item => `
                     <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200">
                         <div>
-                            <span class="text-[10px] font-bold uppercase text-emerald-800">${item._label}</span>
-                            <p class="font-bold text-slate-900">${item.name} (${formatRupiah(item.price)})</p>
+                            <span class="text-[10px] font-extrabold uppercase text-[#d95d39]">${item._label}</span>
+                            <p class="font-bold text-[#1c473a]">${item.name} (${formatRupiah(item.price)})</p>
                         </div>
-                        <button type="button" onclick="deletePartItem('${item._type}', '${item.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-bold">Hapus</button>
+                        <button type="button" onclick="deletePartItem('${item._type}', '${item.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-extrabold">Hapus</button>
                     </div>
                 `).join('');
             }
@@ -1700,7 +1972,7 @@
             list.innerHTML = state.bankAccounts.map((b, idx) => `
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200">
                     <span><strong>${b.bankName}</strong> — ${b.accountNumber} (${b.accountHolder})</span>
-                    <button type="button" onclick="removeBankAccount(${idx})" class="px-2 py-1 rounded bg-rose-100 text-rose-800 font-bold">Hapus</button>
+                    <button type="button" onclick="removeBankAccount(${idx})" class="px-2 py-1 rounded bg-rose-100 text-rose-800 font-extrabold">Hapus</button>
                 </div>
             `).join('');
         }
@@ -1733,6 +2005,31 @@
             saveStateToStorage(true);
             closeModal('ownerSettingsModal');
             showToast('Pengaturan pemilik tersimpan!');
+        }
+
+        function openManageDeliveryModal() {
+            document.getElementById('deliveryEnabledCheckbox').checked = state.deliveryEnabled !== false;
+            document.getElementById('deliveryFeeInput').value = Number(state.deliveryFee ?? 15000);
+            document.getElementById('deliveryNoteInput').value = state.deliveryNote || 'Unit diantar & dijemput ke alamat Anda area Kota Palu (Maksimal hanya 1 unit sepeda).';
+            openModal('manageDeliveryModal');
+        }
+
+        function saveDeliverySettings() {
+            const enabled = document.getElementById('deliveryEnabledCheckbox').checked;
+            const feeVal = Math.max(0, Number(document.getElementById('deliveryFeeInput').value) || 0);
+            const noteVal = document.getElementById('deliveryNoteInput').value.trim() || 'Unit diantar & dijemput ke alamat Anda area Kota Palu (Maksimal hanya 1 unit sepeda).';
+
+            state.deliveryEnabled = enabled;
+            state.deliveryFee = feeVal;
+            state.deliveryNote = noteVal;
+            if (!enabled && state.deliveryOption === 'delivery') {
+                state.deliveryOption = 'basecamp';
+            }
+
+            saveStateToStorage(true);
+            closeModal('manageDeliveryModal');
+            refreshAllUI();
+            showToast('Pengaturan layanan antar-jemput tersimpan ke Firebase!');
         }
 
         // ==========================================
