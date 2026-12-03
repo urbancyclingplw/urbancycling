@@ -69,6 +69,9 @@
             border: 2px solid #1c473a;
             box-shadow: 3px 3px 0px rgba(28, 71, 58, 0.25);
         }
+        .starburst-seal-wrap {
+            filter: drop-shadow(3px 3px 0px #133329);
+        }
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -244,7 +247,7 @@
                         </button>
                     </div>
 
-                    <div id="bikeCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                    <div id="bikeCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2"></div>
                 </section>
 
                 <!-- LANGKAH 2: RAKIT SETUP & PART KALCER -->
@@ -253,8 +256,8 @@
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-full bg-[#d95d39] text-white border-2 border-[#133329] font-extrabold text-sm flex items-center justify-center shrink-0">2</span>
                             <div>
-                                <h2 class="font-display text-lg sm:text-xl font-extrabold text-[#1c473a]">Rakit Stang, Keranjang &amp; Aksesoris</h2>
-                                <p class="text-xs text-slate-600">Custom tampilan sepedamu biar makin skena &amp; nyaman</p>
+                                <h2 id="step2SectionTitle" class="font-display text-lg sm:text-xl font-extrabold text-[#1c473a]">Rakit Stang, Keranjang &amp; Aksesoris</h2>
+                                <p id="step2SectionSubtitle" class="text-xs text-slate-600">Custom tampilan sepedamu biar makin skena &amp; nyaman</p>
                             </div>
                         </div>
                         <div id="ownerPartControls" class="hidden flex items-center gap-2">
@@ -267,21 +270,27 @@
                         </div>
                     </div>
 
-                    <!-- A. Stang -->
-                    <div class="mb-5">
+                    <!-- Info Jika Unit Tidak Mendukung Custom Part (Stang & Keranjang Disembunyikan) -->
+                    <div id="nonCustomPartNotice" class="hidden mb-4 p-3 rounded-2xl bg-[#fbf8ef] border border-[#1c473a]/30 text-xs text-[#172a23] flex items-center gap-2.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-[#d95d39] shrink-0"></i>
+                        <span>Unit ini memakai setup stang &amp; rangka bawaan pabrikan. Anda tetap dapat memilih <strong>Aksesoris Tambahan</strong> di bawah ini.</span>
+                    </div>
+
+                    <!-- A. Stang (Hanya muncul jika sepeda memiliki badge Bisa Custom Part) -->
+                    <div id="handlebarSectionBlock" class="mb-5">
                         <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1c473a] mb-2.5">A. Pilih Model Stang (Handlebar)</h3>
                         <div id="handlebarOptions" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
                     </div>
 
-                    <!-- B. Keranjang & Rak -->
-                    <div class="mb-5">
+                    <!-- B. Keranjang & Rak (Hanya muncul jika sepeda memiliki badge Bisa Custom Part) -->
+                    <div id="cargoSectionBlock" class="mb-5">
                         <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1c473a] mb-2.5">B. Keranjang Depan &amp; Rak Barang</h3>
                         <div id="cargoOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                     </div>
 
-                    <!-- C. Aksesoris -->
+                    <!-- C. Aksesoris (Tetap muncul di semua jenis sepeda) -->
                     <div>
-                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1c473a] mb-2.5">C. Aksesoris Tambahan</h3>
+                        <h3 id="accessorySectionHeading" class="text-xs font-extrabold uppercase tracking-wider text-[#1c473a] mb-2.5">C. Aksesoris Tambahan</h3>
                         <div id="accessoryOptions" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
                     </div>
                 </section>
@@ -553,6 +562,10 @@
                         <input type="number" id="newBikeLateFee" placeholder="Denda Telat/Jam (misal: 25000)" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300">
                     </div>
                     <input type="text" id="newBikeDesc" placeholder="Deskripsi singkat sepeda" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300">
+                    <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-[#1c473a]/30 cursor-pointer">
+                        <input type="checkbox" id="newBikeCustomizable" checked class="w-4 h-4 accent-[#1c473a]">
+                        <span class="font-extrabold text-[#1c473a]">Tampilkan Badge "Bisa Custom Part" (Rakit Stang &amp; Keranjang)</span>
+                    </label>
                     <div>
                         <label class="block font-bold text-[#1c473a] mb-1">Foto Unit (Opsional)</label>
                         <input type="file" id="newBikeImageInput" accept="image/*" class="w-full text-xs">
@@ -560,9 +573,68 @@
                     <button type="button" onclick="addNewBikeUnit()" class="w-full py-2.5 rounded-xl bg-[#1c473a] hover:bg-[#133329] text-white font-extrabold">+ Tambahkan Unit</button>
                 </div>
                 <div>
-                    <p class="font-extrabold text-[#1c473a] mb-2">Daftar Unit Saat Ini</p>
+                    <p class="font-extrabold text-[#1c473a] mb-2">Daftar Unit Saat Ini (Klik Edit untuk Ubah Detail)</p>
                     <div id="ownerBikesManageList" class="space-y-2"></div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EDIT UNIT SEPEDA YANG SUDAH ADA -->
+    <div id="editBikeModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="retro-card rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-[#fbf8ef]">
+                <h3 class="font-display text-base font-extrabold text-[#1c473a]">Edit Unit Sepeda</h3>
+                <button type="button" onclick="closeModal('editBikeModal')" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-3 text-xs">
+                <input type="hidden" id="editBikeIdInput">
+                <div>
+                    <label class="block font-extrabold text-[#1c473a] mb-1">Nama Unit Sepeda</label>
+                    <input type="text" id="editBikeName" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 font-semibold">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-extrabold text-[#1c473a] mb-1">Kategori</label>
+                        <input type="text" id="editBikeCategory" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 font-semibold">
+                    </div>
+                    <div>
+                        <label class="block font-extrabold text-[#1c473a] mb-1">Tarif Paket 3 Jam (Rp)</label>
+                        <input type="number" id="editBikePrice" min="0" step="1000" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 font-bold">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-extrabold text-[#1c473a] mb-1">Potongan Paket 6 Jam (Rp)</label>
+                        <input type="number" id="editBikeDiscount6" min="0" step="1000" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-extrabold text-[#1c473a] mb-1">Denda Telat per Jam (Rp)</label>
+                        <input type="number" id="editBikeLateFee" min="0" step="1000" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 font-bold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-extrabold text-[#1c473a] mb-1">Deskripsi Sepeda</label>
+                    <textarea id="editBikeDesc" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300"></textarea>
+                </div>
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#fbf8ef] border border-[#1c473a]/40 cursor-pointer">
+                    <input type="checkbox" id="editBikeCustomizable" class="w-4 h-4 accent-[#1c473a]">
+                    <div>
+                        <span class="font-extrabold text-[#1c473a] block">Bisa Custom Part (Badge pada Foto Katalog)</span>
+                        <span class="text-[11px] text-slate-600">Jika dicentang, opsi rakit stang &amp; keranjang akan muncul saat unit dipilih</span>
+                    </div>
+                </label>
+                <div>
+                    <label class="block font-extrabold text-[#1c473a] mb-1">Ganti Foto Unit (Opsional)</label>
+                    <div class="flex items-center gap-3">
+                        <img id="editBikeImagePreview" alt="Pratinjau Unit" class="w-20 h-16 rounded-xl object-cover border border-[#1c473a]/40 bg-slate-100 shrink-0">
+                        <input type="file" id="editBikeImageInput" accept="image/*" onchange="previewEditedBikeImage(event)" class="w-full text-xs file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:font-extrabold file:bg-[#1c473a] file:text-white">
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-2 shrink-0 bg-[#fbf8ef]">
+                <button type="button" onclick="closeModal('editBikeModal')" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-extrabold">Batal</button>
+                <button type="button" onclick="saveEditedBikeUnit()" class="px-5 py-2.5 rounded-xl bg-[#d95d39] hover:bg-[#b94827] text-white text-xs font-extrabold border border-[#133329]">Simpan Perubahan</button>
             </div>
         </div>
     </div>
@@ -686,6 +758,7 @@
                 pricePer3Hours: 65000,
                 discount6Hours: 15000,
                 lateFeePerHour: 25000,
+                canCustomPart: true,
                 desc: 'Suspensi empuk, 24-speed Shimano, ban semi-knobby siap libas aspal & jalur tanah.',
                 image: 'https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?auto=format&fit=crop&w=800&q=80'
             },
@@ -696,6 +769,7 @@
                 pricePer3Hours: 90000,
                 discount6Hours: 20000,
                 lateFeePerHour: 35000,
+                canCustomPart: false,
                 desc: 'Frame alloy ringan, ban 700x25c kencang buat morning ride & peloton santai.',
                 image: 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=800&q=80'
             },
@@ -706,6 +780,7 @@
                 pricePer3Hours: 55000,
                 discount6Hours: 10000,
                 lateFeePerHour: 20000,
+                canCustomPart: true,
                 desc: 'Posisi duduk tegak santai dengan sentuhan retro klasik buat keliling sudut kota & ngopi.',
                 image: 'https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=800&q=80'
             },
@@ -716,6 +791,7 @@
                 pricePer3Hours: 50000,
                 discount6Hours: 10000,
                 lateFeePerHour: 20000,
+                canCustomPart: false,
                 desc: 'Lincah di jalan padat, akselerasi ringan, dan mudah dikendalikan untuk semua tinggi badan.',
                 image: 'https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?auto=format&fit=crop&w=800&q=80'
             }
@@ -868,6 +944,7 @@
         let tempPaymentProofDataUrl = '';
         let editingImageTarget = null;
         let tempEditedImageDataUrl = '';
+        let tempEditedBikeDataUrl = '';
 
         // ==========================================
         // PERSISTENSI & SINKRONISASI FIREBASE FIRESTORE
@@ -1110,6 +1187,42 @@
             });
         }
 
+        function isBikeCustomizable(bike) {
+            if (!bike) return false;
+            return bike.canCustomPart !== false;
+        }
+
+        function createStarburstSealHtml() {
+            const points = [];
+            const numPoints = 20;
+            const outerR = 47;
+            const innerR = 39.5;
+            const cx = 50;
+            const cy = 50;
+            for (let i = 0; i < numPoints * 2; i++) {
+                const r = i % 2 === 0 ? outerR : innerR;
+                const angle = (Math.PI * i) / numPoints - Math.PI / 2;
+                const x = (cx + r * Math.cos(angle)).toFixed(2);
+                const y = (cy + r * Math.sin(angle)).toFixed(2);
+                points.push(`${x},${y}`);
+            }
+            return `
+                <div class="absolute -top-4 -right-3 z-20 pointer-events-none select-none transform rotate-12 starburst-seal-wrap">
+                    <div class="relative w-[76px] h-[76px] flex items-center justify-center">
+                        <svg viewBox="0 0 100 100" class="w-full h-full overflow-visible">
+                            <polygon points="${points.join(' ')}" fill="#d95d39" stroke="#133329" stroke-width="3.2" stroke-linejoin="round"/>
+                            <circle cx="50" cy="50" r="32" fill="none" stroke="#fbf8ef" stroke-width="1.3" stroke-dasharray="3 2.5" opacity="0.85"/>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center leading-none px-1.5">
+                            <span class="text-[8.5px] font-black uppercase tracking-wider text-[#e6a82e]">BISA</span>
+                            <span class="text-[10.5px] font-black uppercase tracking-tight text-white mt-0.5">CUSTOM</span>
+                            <span class="text-[8.5px] font-extrabold uppercase tracking-wider text-[#fbf8ef] mt-0.5">PART</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
         // ==========================================
         // RENDER KATALOG SEPEDA (GAYA RETRO CARD)
         // ==========================================
@@ -1123,28 +1236,40 @@
                 const isSelected = state.selectedBikeId === bike.id;
                 const imgSrc = state.customPartImages['bike_' + bike.id] || bike.image;
                 const discount6 = bike.discount6Hours || 10000;
+                const canCustom = isBikeCustomizable(bike);
 
                 return `
-                    <div onclick="selectBike('${bike.id}')" class="cursor-pointer rounded-2xl transition overflow-hidden flex flex-col justify-between bg-white ${isSelected ? 'bike-card-selected' : 'bike-card-normal hover:border-[#d95d39]'}">
+                    <div onclick="selectBike('${bike.id}')" class="relative cursor-pointer rounded-2xl transition flex flex-col justify-between bg-white ${isSelected ? 'bike-card-selected' : 'bike-card-normal hover:border-[#d95d39]'}">
+                        ${canCustom ? createStarburstSealHtml() : ''}
                         <div>
-                            <div class="relative h-44 bg-slate-100 overflow-hidden border-b border-slate-200">
+                            <div class="relative h-44 bg-slate-100 overflow-hidden rounded-t-[14px] border-b border-slate-200">
                                 <img src="${imgSrc}" alt="${bike.name}" onerror="this.src='https://placehold.co/600x400/fbf8ef/1c473a?text=UrbanCycling'" class="w-full h-full object-cover">
-                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#1c473a]/95 text-[#fbf8ef] border border-white/20 shadow-sm">
-                                    ${bike.category}
-                                </span>
-                                ${isSelected ? `
-                                    <span class="absolute top-3 right-3 w-7 h-7 rounded-full bg-[#d95d39] text-white border-2 border-white flex items-center justify-center shadow">
-                                        <i data-lucide="check" class="w-4 h-4"></i>
+                                <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#1c473a]/95 text-[#fbf8ef] border border-white/20 shadow-sm">
+                                        ${bike.category}
                                     </span>
-                                ` : ''}
+                                </div>
                                 ${state.isOwnerMode ? `
-                                    <button type="button" onclick="event.stopPropagation(); openEditPartImageModal('bike_${bike.id}', '${bike.name}', '${imgSrc}')" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-[#e6a82e] text-[#133329] border border-[#133329] text-[10px] font-extrabold shadow">
-                                        Ganti Foto
-                                    </button>
+                                    <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5">
+                                        <button type="button" onclick="event.stopPropagation(); openEditBikeModal('${bike.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c473a] text-white border border-white/80 text-[10px] font-extrabold shadow hover:bg-[#133329]">
+                                            Edit Unit
+                                        </button>
+                                        <button type="button" onclick="event.stopPropagation(); openEditPartImageModal('bike_${bike.id}', '${bike.name}', '${imgSrc}')" class="px-2.5 py-1 rounded-lg bg-[#e6a82e] text-[#133329] border border-[#133329] text-[10px] font-extrabold shadow">
+                                            Ganti Foto
+                                        </button>
+                                    </div>
                                 ` : ''}
                             </div>
                             <div class="p-4">
-                                <h3 class="font-display font-extrabold text-base text-[#1c473a]">${bike.name}</h3>
+                                <div class="flex items-start justify-between gap-2">
+                                    <h3 class="font-display font-extrabold text-base text-[#1c473a]">${bike.name}</h3>
+                                    ${isSelected ? `
+                                        <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#d95d39] text-white border border-[#133329] text-[10px] font-extrabold">
+                                            <i data-lucide="check" class="w-3 h-3"></i>
+                                            <span>Dipilih</span>
+                                        </span>
+                                    ` : ''}
+                                </div>
                                 <p class="text-xs text-slate-600 mt-1 leading-relaxed">${bike.desc}</p>
                             </div>
                         </div>
@@ -1172,7 +1297,13 @@
 
         function selectBike(bikeId) {
             state.selectedBikeId = bikeId;
+            const bike = BIKES.find(b => b.id === bikeId);
+            if (!isBikeCustomizable(bike)) {
+                state.selectedHandlebarId = HANDLEBARS[0] ? HANDLEBARS[0].id : '';
+                state.selectedCargoIds = [];
+            }
             renderBikeCatalog();
+            renderCustomParts();
             updateSummary();
         }
 
@@ -1180,8 +1311,43 @@
         // RENDER CUSTOM PART & AKSESORIS
         // ==========================================
         function renderCustomParts() {
+            const activeBike = BIKES.find(b => b.id === state.selectedBikeId) || BIKES[0];
+            const canCustom = isBikeCustomizable(activeBike);
+
+            const hbBlock = document.getElementById('handlebarSectionBlock');
+            const cargoBlock = document.getElementById('cargoSectionBlock');
+            const nonCustomNotice = document.getElementById('nonCustomPartNotice');
+            const step2Title = document.getElementById('step2SectionTitle');
+            const step2Sub = document.getElementById('step2SectionSubtitle');
+            const accHeading = document.getElementById('accessorySectionHeading');
+
+            if (hbBlock) hbBlock.classList.toggle('hidden', !canCustom);
+            if (cargoBlock) cargoBlock.classList.toggle('hidden', !canCustom);
+            if (nonCustomNotice) nonCustomNotice.classList.toggle('hidden', canCustom);
+
+            if (step2Title) {
+                step2Title.textContent = canCustom
+                    ? 'Rakit Stang, Keranjang & Aksesoris'
+                    : 'Pilih Aksesoris Tambahan';
+            }
+            if (step2Sub) {
+                step2Sub.textContent = canCustom
+                    ? 'Custom tampilan sepedamu biar makin skena & nyaman'
+                    : 'Lengkapi perjalanan gowesmu dengan aksesoris pilihan';
+            }
+            if (accHeading) {
+                accHeading.textContent = canCustom
+                    ? 'C. Aksesoris Tambahan'
+                    : 'Aksesoris Tambahan';
+            }
+
+            if (!canCustom) {
+                state.selectedHandlebarId = HANDLEBARS[0] ? HANDLEBARS[0].id : '';
+                state.selectedCargoIds = [];
+            }
+
             const hbContainer = document.getElementById('handlebarOptions');
-            if (hbContainer) {
+            if (hbContainer && canCustom) {
                 hbContainer.innerHTML = HANDLEBARS.map((hb) => {
                     const isSelected = state.selectedHandlebarId === hb.id;
                     const imgSrc = state.customPartImages[hb.id] || hb.image;
@@ -1202,7 +1368,7 @@
             }
 
             const cargoContainer = document.getElementById('cargoOptions');
-            if (cargoContainer) {
+            if (cargoContainer && canCustom) {
                 cargoContainer.innerHTML = CARGO_PARTS.map((cg) => {
                     const isSelected = state.selectedCargoIds.includes(cg.id);
                     const imgSrc = state.customPartImages[cg.id] || cg.image;
@@ -1235,6 +1401,7 @@
                     `;
                 }).join('');
             }
+            refreshIcons();
         }
 
         function selectHandlebar(id) {
@@ -1487,19 +1654,20 @@
         // ==========================================
         function calculateTotalPrice() {
             const bike = BIKES.find(b => b.id === state.selectedBikeId) || BIKES[0];
+            const canCustom = isBikeCustomizable(bike);
             const multiplier = state.selectedDuration / 3;
             let bikeCost = bike.pricePer3Hours * multiplier;
             if (state.selectedDuration >= 6 && bike.discount6Hours) {
                 bikeCost -= bike.discount6Hours;
             }
 
-            const hb = HANDLEBARS.find(h => h.id === state.selectedHandlebarId);
+            const hb = canCustom ? HANDLEBARS.find(h => h.id === state.selectedHandlebarId) : null;
             const hbCost = hb ? hb.price : 0;
 
-            const cargoCost = state.selectedCargoIds.reduce((sum, id) => {
+            const cargoCost = canCustom ? state.selectedCargoIds.reduce((sum, id) => {
                 const item = CARGO_PARTS.find(c => c.id === id);
                 return sum + (item ? item.price : 0);
-            }, 0);
+            }, 0) : 0;
 
             const accCost = state.selectedAccessoryIds.reduce((sum, id) => {
                 const item = ACCESSORIES.find(a => a.id === id);
@@ -1513,6 +1681,7 @@
 
             return {
                 bike,
+                canCustom,
                 bikeCost,
                 hb,
                 hbCost,
@@ -1562,13 +1731,15 @@
                     <span class="text-slate-500">Sewa Unit (Paket ${state.selectedDuration} jam)</span>
                     <span class="font-extrabold text-[#1c473a]">${calc.hasSelectedHours ? formatRupiah(calc.bikeCost) : 'Rp 0'}</span>
                 </div>
-                <div class="flex justify-between items-center">
-                    <span class="text-slate-500">Stang: ${calc.hb ? calc.hb.name : '-'}</span>
-                    <span class="font-extrabold ${calc.hbCost === 0 ? 'text-emerald-700' : 'text-[#1c473a]'}">${calc.hbCost === 0 ? 'Gratis' : formatRupiah(calc.hbCost)}</span>
-                </div>
+                ${calc.canCustom ? `
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-500">Stang: ${calc.hb ? calc.hb.name : '-'}</span>
+                        <span class="font-extrabold ${calc.hbCost === 0 ? 'text-emerald-700' : 'text-[#1c473a]'}">${calc.hbCost === 0 ? 'Gratis' : formatRupiah(calc.hbCost)}</span>
+                    </div>
+                ` : ''}
                 ${(calc.cargoCost + calc.accCost) > 0 ? `
                     <div class="flex justify-between items-center">
-                        <span class="text-slate-500">Keranjang &amp; Aksesoris</span>
+                        <span class="text-slate-500">${calc.canCustom ? 'Keranjang & Aksesoris' : 'Aksesoris Tambahan'}</span>
                         <span class="font-extrabold text-[#1c473a]">${formatRupiah(calc.cargoCost + calc.accCost)}</span>
                     </div>
                 ` : ''}
@@ -1825,16 +1996,80 @@
             const list = document.getElementById('ownerBikesManageList');
             if (list) {
                 list.innerHTML = BIKES.map((b, idx) => `
-                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200">
-                        <div>
-                            <span class="font-extrabold text-[#1c473a]">${b.name}</span>
-                            <span class="block text-[11px] text-slate-500">${b.category} • ${formatRupiah(b.pricePer3Hours)}/3 jam</span>
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-extrabold text-[#1c473a] truncate">${b.name}</span>
+                                ${isBikeCustomizable(b) ? `<span class="px-1.5 py-0.5 rounded bg-[#e6a82e] text-[#133329] text-[9px] font-extrabold shrink-0">Custom Part</span>` : ''}
+                            </div>
+                            <span class="block text-[11px] text-slate-500 truncate">${b.category} • ${formatRupiah(b.pricePer3Hours)}/3 jam • Pot. 6j: ${formatRupiah(b.discount6Hours || 0)}</span>
                         </div>
-                        ${BIKES.length > 1 ? `<button type="button" onclick="removeBikeUnit(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-extrabold">Hapus</button>` : ''}
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="openEditBikeModal('${b.id}')" class="px-2.5 py-1 rounded-lg bg-amber-200 hover:bg-amber-300 text-[#133329] font-extrabold">Edit</button>
+                            ${BIKES.length > 1 ? `<button type="button" onclick="removeBikeUnit(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-extrabold">Hapus</button>` : ''}
+                        </div>
                     </div>
                 `).join('');
             }
             openModal('manageBikesModal');
+        }
+
+        function openEditBikeModal(bikeId) {
+            const bike = BIKES.find(b => b.id === bikeId);
+            if (!bike) return;
+            tempEditedBikeDataUrl = '';
+            document.getElementById('editBikeIdInput').value = bike.id;
+            document.getElementById('editBikeName').value = bike.name || '';
+            document.getElementById('editBikeCategory').value = bike.category || '';
+            document.getElementById('editBikePrice').value = Number(bike.pricePer3Hours || 0);
+            document.getElementById('editBikeDiscount6').value = Number(bike.discount6Hours || 0);
+            document.getElementById('editBikeLateFee').value = Number(bike.lateFeePerHour || 25000);
+            document.getElementById('editBikeDesc').value = bike.desc || '';
+            document.getElementById('editBikeCustomizable').checked = isBikeCustomizable(bike);
+            document.getElementById('editBikeImageInput').value = '';
+            const currentImg = state.customPartImages['bike_' + bike.id] || bike.image;
+            document.getElementById('editBikeImagePreview').src = currentImg;
+            openModal('editBikeModal');
+        }
+
+        async function previewEditedBikeImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            tempEditedBikeDataUrl = await compressImageFile(file, 640, 0.75);
+            document.getElementById('editBikeImagePreview').src = tempEditedBikeDataUrl;
+        }
+
+        function saveEditedBikeUnit() {
+            const bikeId = document.getElementById('editBikeIdInput').value;
+            const bike = BIKES.find(b => b.id === bikeId);
+            if (!bike) return;
+
+            const nameVal = document.getElementById('editBikeName').value.trim();
+            if (!nameVal) {
+                showToast('Nama unit sepeda tidak boleh kosong.');
+                return;
+            }
+
+            bike.name = nameVal;
+            bike.category = document.getElementById('editBikeCategory').value.trim() || 'URBAN KALCER';
+            bike.pricePer3Hours = Math.max(0, Number(document.getElementById('editBikePrice').value) || 0);
+            bike.discount6Hours = Math.max(0, Number(document.getElementById('editBikeDiscount6').value) || 0);
+            bike.lateFeePerHour = Math.max(0, Number(document.getElementById('editBikeLateFee').value) || 0);
+            bike.desc = document.getElementById('editBikeDesc').value.trim() || bike.desc;
+            bike.canCustomPart = document.getElementById('editBikeCustomizable').checked;
+
+            if (tempEditedBikeDataUrl) {
+                bike.image = tempEditedBikeDataUrl;
+                state.customPartImages['bike_' + bike.id] = tempEditedBikeDataUrl;
+            }
+
+            saveStateToStorage(true);
+            closeModal('editBikeModal');
+            if (!document.getElementById('manageBikesModal').classList.contains('hidden')) {
+                openManageBikesModal();
+            }
+            refreshAllUI();
+            showToast(`Unit "${bike.name}" berhasil diperbarui & tersimpan ke Firebase!`);
         }
 
         async function addNewBikeUnit() {
@@ -1844,6 +2079,7 @@
             const discount6 = Number(document.getElementById('newBikeDiscount6').value) || 15000;
             const lateFee = Number(document.getElementById('newBikeLateFee').value) || 25000;
             const desc = document.getElementById('newBikeDesc').value.trim() || 'Unit sepeda nyaman untuk keliling sudut kota Palu.';
+            const canCustomPart = document.getElementById('newBikeCustomizable').checked;
             const fileInput = document.getElementById('newBikeImageInput');
 
             if (!name) {
@@ -1863,6 +2099,7 @@
                 pricePer3Hours: price,
                 discount6Hours: discount6,
                 lateFeePerHour: lateFee,
+                canCustomPart,
                 desc,
                 image: imageUrl
             });
@@ -1873,6 +2110,7 @@
             document.getElementById('newBikeDiscount6').value = '';
             document.getElementById('newBikeLateFee').value = '';
             document.getElementById('newBikeDesc').value = '';
+            document.getElementById('newBikeCustomizable').checked = true;
             fileInput.value = '';
 
             saveStateToStorage(true);
